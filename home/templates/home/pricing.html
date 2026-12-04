@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Pricing & Enterprise Plans - QuantumAI Assistant{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="text-center mb-5" data-aos="fade-up">
+        <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3 py-2 fw-bold mb-3">Enterprise & Researcher Tiering</span>
+        <h1 class="display-4 fw-bold text-dark mb-3">Simple, Transparent Quantum Compute Pricing</h1>
+        <p class="text-secondary fs-5 max-w-2xl mx-auto">Scale your Qiskit 1.0 circuit synthesis, error mitigation, and GPU simulations with flexible compute quotas.</p>
+    </div>
+
+    <div class="row g-4 justify-content-center">
+        <!-- Community Plan -->
+        <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="100">
+            <div class="card h-100 border rounded-4 shadow-sm p-4 bg-white">
+                <div class="mb-4">
+                    <span class="badge bg-secondary-subtle text-secondary rounded-pill px-3 py-1 fw-bold">Starter</span>
+                    <h3 class="fw-bold text-dark mt-2 mb-1">Community</h3>
+                    <div class="d-flex align-items-baseline my-3">
+                        <span class="display-5 fw-bold text-dark">$0</span>
+                        <span class="text-muted ms-2">/ forever free</span>
+                    </div>
+                    <p class="text-secondary small">Ideal for students, beginners, and individual quantum enthusiasts learning Qiskit.</p>
+                </div>
+                <ul class="list-unstyled d-flex flex-column gap-3 mb-4 text-dark small">
+                    <li><i class="fa-solid fa-check text-success me-2"></i>Up to 5-Qubit Statevector Simulation</li>
+                    <li><i class="fa-solid fa-check text-success me-2"></i>100 AI Circuit Synthesis Prompts/mo</li>
+                    <li><i class="fa-solid fa-check text-success me-2"></i>Access to Algorithm Library</li>
+                    <li><i class="fa-solid fa-check text-success me-2"></i>Standard PassManager Transpilation</li>
+                </ul>
+                <a href="{% url 'account_signup' %}" class="btn btn-outline-primary rounded-pill w-100 fw-bold py-2 mt-auto">Get Started Free</a>
+            </div>
+        </div>
+
+        <!-- Pro Researcher Plan -->
+        <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="200">
+            <div class="card h-100 border-2 border-primary rounded-4 shadow-lg p-4 bg-white position-relative">
+                <span class="position-absolute top-0 end-0 m-3 badge bg-primary text-white rounded-pill px-3 py-2 fw-bold">Most Popular</span>
+                <div class="mb-4">
+                    <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-1 fw-bold">Pro Researcher</span>
+                    <h3 class="fw-bold text-dark mt-2 mb-1">Quantum Pro</h3>
+                    <div class="d-flex align-items-baseline my-3">
+                        <span class="display-5 fw-bold text-primary">$49</span>
+                        <span class="text-muted ms-2">/ month</span>
+                    </div>
+                    <p class="text-secondary small">Designed for academic researchers, physicists, and algorithm developers.</p>
+                </div>
+                <ul class="list-unstyled d-flex flex-column gap-3 mb-4 text-dark small">
+                    <li><i class="fa-solid fa-check text-success me-2"></i>Up to 32-Qubit GPU Accelerated Aer Sim</li>
+                    <li><i class="fa-solid fa-check text-success me-2"></i>Unlimited AI Circuit Prompts & Code Refactoring</li>
+                    <li><i class="fa-solid fa-check text-success me-2"></i>IBM Eagle 127q Hardware Topology Transpilation</li>
+                    <li><i class="fa-solid fa-check text-success me-2"></i>Zero Noise Extrapolation (ZNE) Mitigation</li>
+                    <li><i class="fa-solid fa-check text-success me-2"></i>Export Telemetry in PDF, CSV, and HTML</li>
+                </ul>
+                <a href="{% url 'account_signup' %}" class="btn btn-primary rounded-pill w-100 fw-bold py-2 mt-auto shadow">Start Pro Free Trial</a>
+            </div>
+        </div>
+
+        <!-- Enterprise Quantum Plan -->
+        <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="300">
+            <div class="card h-100 border rounded-4 shadow-sm p-4 bg-dark text-white">
+                <div class="mb-4">
+                    <span class="badge bg-warning text-dark rounded-pill px-3 py-1 fw-bold">Enterprise</span>
+                    <h3 class="fw-bold text-white mt-2 mb-1">QPU Enterprise</h3>
+                    <div class="d-flex align-items-baseline my-3">
+                        <span class="display-5 fw-bold text-white">Custom</span>
+                    </div>
+                    <p class="text-light opacity-75 small">Full hardware backend integration, dedicated QPU queue access, and custom SLAs.</p>
+                </div>
+                <ul class="list-unstyled d-flex flex-column gap-3 mb-4 text-light small">
+                    <li><i class="fa-solid fa-check text-warning me-2"></i>Dedicated IBM Quantum API Token Keyring</li>
+                    <li><i class="fa-solid fa-check text-warning me-2"></i>IonQ Aria & Rigetti Ankaa Hardware Execution</li>
+                    <li><i class="fa-solid fa-check text-warning me-2"></i>Custom LLM System Directives & Private Deployment</li>
+                    <li><i class="fa-solid fa-check text-warning me-2"></i>24/7 Dedicated Quantum Support Engineer</li>
+                </ul>
+                <a href="mailto:support@quantumai.org" class="btn btn-warning rounded-pill w-100 fw-bold text-dark py-2 mt-auto">Contact Sales Team</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

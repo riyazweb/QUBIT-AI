@@ -1,0 +1,23 @@
+"""
+Root URL configuration – includes all project apps.
+"""
+from django.contrib import admin
+from django.urls import path, include
+from django.conf import settings
+from django.conf.urls.static import static
+
+urlpatterns = [
+    path('admin/', admin.site.urls),
+    path('', include('home.urls')),
+    path('users/', include('users.urls')),
+    path('assistant/', include('assistant.urls')),
+    path('circuits/', include('circuits.urls')),
+    path('learning/', include('learning.urls')),
+    path('simulator/', include('simulator.urls')),
+    path('dashboard/', include('dashboard.urls')),
+    path('reports/', include('reports.urls')),
+    path('admin-panel/', include('admin_panel.urls')),
+]
+
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

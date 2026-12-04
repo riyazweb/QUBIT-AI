@@ -1,0 +1,262 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}QuantumAI Assistant - Enterprise Quantum Intelligence Platform{% endblock %}
+
+{% block content %}
+    <!-- Hero Section -->
+    <section class="position-relative pt-4 pb-5 min-vh-100 d-flex align-items-center">
+        <div class="container position-relative" style="z-index: 2;" data-aos="fade-up">
+            <div class="row align-items-center">
+                <div class="col-lg-7">
+                    <span class="badge bg-info bg-opacity-25 text-info border border-info px-3 py-2 rounded-pill mb-3" data-aos="zoom-in" data-aos-delay="200">
+                        <i class="fa-solid fa-wand-magic-sparkles me-2"></i>Powered by Qiskit v1.0 & Generative AI
+                    </span>
+                    <h1 class="display-3 fw-bold text-gradient mb-3" style="background: linear-gradient(135deg, #00f2fe, #7928ca); -webkit-background-clip: text; -webkit-text-fill-color: transparent;" data-aos="fade-up" data-aos-delay="300">
+                        Enterprise AI-Powered Quantum Circuit Engineering
+                    </h1>
+                    <p class="lead text-secondary mb-4" data-aos="fade-up" data-aos-delay="400">
+                        Synthesize, transpile, and optimize Qiskit circuits in real time. Simulate noise models across virtual 127-qubit backends and master quantum algorithms with interactive 3D Bloch sphere vector visualizers.
+                    </p>
+                    
+                    <div class="d-flex flex-wrap gap-3" data-aos="fade-up" data-aos-delay="500">
+                        <a href="/assistant/chat/" class="btn btn-info text-dark fw-bold rounded-pill px-4 py-3 shadow-lg btn-ripple" onclick="if(window.showToast) showToast('AI Assistant', 'Launching Qiskit Circuit Engine...', 'info')">
+                            <i class="fa-solid fa-robot me-2"></i> Launch AI Generator
+                        </a>
+                        <a href="/circuits/optimizer/" class="btn btn-outline-light rounded-pill px-4 py-3 btn-ripple">
+                            <i class="fa-solid fa-bolt me-2"></i> Circuit Optimizer
+                        </a>
+                    </div>
+                </div>
+
+                <div class="col-lg-5 text-center mt-4 mt-lg-0" data-aos="zoom-in" data-aos-delay="400">
+                    <div id="hero3DContainer" style="width: 100%; height: 350px;"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Matrix -->
+    <section class="py-5">
+        <div class="container">
+            <div class="text-center mb-5" data-aos="fade-up">
+                <h2 class="fw-bold brand-text">Enterprise Modular Architecture</h2>
+                <p class="text-secondary">High-performance quantum intelligence modules engineered for researchers and developers.</p>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+                    <div class="glass-card">
+                        <div class="p-3 rounded-circle bg-dark border border-info text-info fs-3 d-inline-block mb-3">
+                            <i class="fa-solid fa-robot"></i>
+                        </div>
+                        <h5 class="text-light mb-2">AI Circuit Assistant</h5>
+                        <p class="text-secondary small mb-3">Generate Qiskit code from natural language prompts with live gate depth, qubit counts, and hardware compatibility checks.</p>
+                        <a href="/assistant/chat/" class="text-info text-decoration-none small fw-bold">Try Assistant <i class="fa-solid fa-arrow-right ms-1"></i></a>
+                    </div>
+                </div>
+
+                <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
+                    <div class="glass-card">
+                        <div class="p-3 rounded-circle bg-dark border border-warning text-warning fs-3 d-inline-block mb-3">
+                            <i class="fa-solid fa-bolt"></i>
+                        </div>
+                        <h5 class="text-light mb-2">Quantum Circuit Optimizer</h5>
+                        <p class="text-secondary small mb-3">Transpile raw scripts, merge rotational single-qubit gates, and view side-by-side Chart.js metric comparisons.</p>
+                        <a href="/circuits/optimizer/" class="text-warning text-decoration-none small fw-bold">Optimize Circuit <i class="fa-solid fa-arrow-right ms-1"></i></a>
+                    </div>
+                </div>
+
+                <div class="col-md-4" data-aos="fade-up" data-aos-delay="300">
+                    <div class="glass-card">
+                        <div class="p-3 rounded-circle bg-dark border border-primary text-primary fs-3 d-inline-block mb-3">
+                            <i class="fa-solid fa-graduation-cap"></i>
+                        </div>
+                        <h5 class="text-light mb-2">3D Learning Center</h5>
+                        <p class="text-secondary small mb-3">Interactive 3D Bloch sphere vector visualizer, Dirac notation, Grover's, Shor's, VQE, and error correction modules.</p>
+                        <a href="/learning/" class="text-primary text-decoration-none small fw-bold">Start Learning <i class="fa-solid fa-arrow-right ms-1"></i></a>
+                    </div>
+                </div>
+
+                <div class="col-md-4" data-aos="fade-up" data-aos-delay="400">
+                    <div class="glass-card">
+                        <div class="p-3 rounded-circle bg-dark border border-success text-success fs-3 d-inline-block mb-3">
+                            <i class="fa-solid fa-play"></i>
+                        </div>
+                        <h5 class="text-light mb-2">Cloud Quantum Simulator</h5>
+                        <p class="text-secondary small mb-3">Execute statevector matrix math and thermal relaxation noise model simulations with histogram visualizations.</p>
+                        <a href="/simulator/" class="text-success text-decoration-none small fw-bold">Run Simulator <i class="fa-solid fa-arrow-right ms-1"></i></a>
+                    </div>
+                </div>
+
+                <div class="col-md-4" data-aos="fade-up" data-aos-delay="500">
+                    <div class="glass-card">
+                        <div class="p-3 rounded-circle bg-dark border border-danger text-danger fs-3 d-inline-block mb-3">
+                            <i class="fa-solid fa-chart-pie"></i>
+                        </div>
+                        <h5 class="text-light mb-2">Analytics & Reports</h5>
+                        <p class="text-secondary small mb-3">Filter synthesis traffic across 7d/30d timeframes and download executive PDF reports or raw CSV datasets.</p>
+                        <a href="/reports/" class="text-danger text-decoration-none small fw-bold">View Analytics <i class="fa-solid fa-arrow-right ms-1"></i></a>
+                    </div>
+                </div>
+
+                <div class="col-md-4" data-aos="fade-up" data-aos-delay="600">
+                    <div class="glass-card">
+                        <div class="p-3 rounded-circle bg-dark border border-secondary text-light fs-3 d-inline-block mb-3">
+                            <i class="fa-solid fa-gauge-high"></i>
+                        </div>
+                        <h5 class="text-light mb-2">Admin Command Center</h5>
+                        <p class="text-secondary small mb-3">Operational governance, user prompts audit trail, system latency monitoring, and backend cluster management.</p>
+                        <a href="/custom-admin/dashboard/" class="text-light text-decoration-none small fw-bold">Open Control Panel <i class="fa-solid fa-arrow-right ms-1"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 2: ALGORITHMS PREVIEW -->
+    <section id="algorithms" class="py-5 bg-dark bg-opacity-50">
+        <div class="container" data-aos="fade-up">
+            <div class="text-center mb-5">
+                <span class="badge bg-info-subtle text-info border border-info-subtle rounded-pill px-3 py-2 fw-bold mb-2">Quantum Algorithm Library</span>
+                <h2 class="display-5 fw-bold text-light">Built-in Quantum Algorithms</h2>
+                <p class="text-secondary">Execute pre-built Groq & Qiskit 1.0 algorithms with 1-click synthesis.</p>
+            </div>
+            <div class="row g-4">
+                <div class="col-lg-4 col-md-6">
+                    <div class="p-4 bg-dark rounded-4 border border-info border-opacity-25 h-100">
+                        <h4 class="fw-bold text-info"><i class="fa-solid fa-magnifying-glass me-2"></i>Grover's Search</h4>
+                        <p class="text-secondary small">Quadratic speedup for unstructured database search using amplitude amplification.</p>
+                        <a href="{% url 'algorithms_direct' %}" class="btn btn-sm btn-info text-dark rounded-pill fw-bold">Explore Grover's</a>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="p-4 bg-dark rounded-4 border border-warning border-opacity-25 h-100">
+                        <h4 class="fw-bold text-warning"><i class="fa-solid fa-key me-2"></i>Shor's Factoring</h4>
+                        <p class="text-secondary small">Polynomial-time prime factorization leveraging Quantum Fourier Transform (QFT).</p>
+                        <a href="{% url 'algorithms_direct' %}" class="btn btn-sm btn-warning text-dark rounded-pill fw-bold">Explore Shor's</a>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="p-4 bg-dark rounded-4 border border-success border-opacity-25 h-100">
+                        <h4 class="fw-bold text-success"><i class="fa-solid fa-flask me-2"></i>VQE Chemistry</h4>
+                        <p class="text-secondary small">Variational Quantum Eigensolver for molecular energy ground-state calculation.</p>
+                        <a href="{% url 'algorithms_direct' %}" class="btn btn-sm btn-success text-white rounded-pill fw-bold">Explore VQE</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 3: SIMULATOR PREVIEW -->
+    <section id="simulator" class="py-5">
+        <div class="container" data-aos="fade-up">
+            <div class="row align-items-center g-5">
+                <div class="col-lg-6">
+                    <span class="badge bg-warning bg-opacity-25 text-warning border border-warning px-3 py-2 rounded-pill mb-3">GPU Aer Accelerator</span>
+                    <h2 class="display-5 fw-bold text-gradient mb-3" style="background: linear-gradient(135deg, #f59e0b, #ec4899); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Cloud Quantum Statevector Simulator</h2>
+                    <p class="text-secondary fs-5 mb-4">Simulate up to 32 qubits with custom thermal relaxation noise models and Pauli error channels.</p>
+                    <a href="{% url 'simulator:home' %}" class="btn btn-warning text-dark fw-bold rounded-pill px-4 py-3 shadow"><i class="fa-solid fa-play me-2"></i>Launch Cloud Simulator</a>
+                </div>
+                <div class="col-lg-6">
+                    <div class="p-4 bg-dark rounded-4 border border-secondary text-center">
+                        <i class="fa-solid fa-wave-square display-1 text-warning mb-3"></i>
+                        <h4 class="text-light fw-bold">Live State Vector Inspection</h4>
+                        <p class="text-secondary small">Visual probability distribution histograms & Dirac bra-ket matrix representations.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 4: LEARNING CENTER PREVIEW -->
+    <section id="learning" class="py-5 bg-dark bg-opacity-50">
+        <div class="container" data-aos="fade-up">
+            <div class="text-center mb-5">
+                <span class="badge bg-primary bg-opacity-25 text-primary border border-primary px-3 py-2 rounded-pill mb-2">3D Bloch Visualizers & Courses</span>
+                <h2 class="display-5 fw-bold text-light">Interactive Learning Center</h2>
+                <p class="text-secondary">Master quantum logic gates with real-time 3D vector state rotation animations.</p>
+            </div>
+            <div class="text-center">
+                <a href="{% url 'learning:home' %}" class="btn btn-primary rounded-pill px-5 py-3 fw-bold fs-6 shadow"><i class="fa-solid fa-graduation-cap me-2"></i>Enter Learning Center</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 5: PRICING -->
+    <section id="pricing" class="py-5">
+        <div class="container" data-aos="fade-up">
+            <div class="text-center mb-5">
+                <span class="badge bg-success bg-opacity-25 text-success border border-success px-3 py-2 rounded-pill mb-2">Flexible Quotas</span>
+                <h2 class="display-5 fw-bold text-light">Compute Tier Pricing</h2>
+            </div>
+            <div class="row g-4 justify-content-center">
+                <div class="col-lg-4 col-md-6">
+                    <div class="p-4 bg-dark rounded-4 border border-secondary text-white h-100">
+                        <h3 class="fw-bold">Community</h3>
+                        <div class="display-6 fw-bold text-info my-3">$0</div>
+                        <p class="text-secondary small mb-4">For students & quantum enthusiasts.</p>
+                        <a href="{% url 'account_signup' %}" class="btn btn-outline-info rounded-pill w-100 fw-bold">Sign Up Free</a>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="p-4 bg-dark rounded-4 border-2 border-primary text-white h-100 shadow-lg">
+                        <span class="badge bg-primary float-end">Popular</span>
+                        <h3 class="fw-bold text-primary">Pro Researcher</h3>
+                        <div class="display-6 fw-bold text-primary my-3">$49 <span class="fs-6 text-muted">/ mo</span></div>
+                        <p class="text-secondary small mb-4">For academic researchers & developers.</p>
+                        <a href="{% url 'account_signup' %}" class="btn btn-primary rounded-pill w-100 fw-bold shadow">Start Free Trial</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 6: ABOUT -->
+    <section id="about" class="py-5 bg-dark bg-opacity-50">
+        <div class="container text-center" data-aos="fade-up">
+            <span class="badge bg-secondary bg-opacity-25 text-light border border-secondary px-3 py-2 rounded-pill mb-2">About QuantumAI</span>
+            <h2 class="display-5 fw-bold text-light mb-3">Enterprise AI & Qiskit Integration</h2>
+            <p class="text-secondary max-w-2xl mx-auto mb-4">Empowering next-generation quantum circuit synthesis, noise mitigation, and hardware transpilation.</p>
+            <a href="{% url 'home:about' %}" class="btn btn-outline-light rounded-pill px-4 py-2 fw-bold">Read Full Story</a>
+        </div>
+    </section>
+
+    <!-- Interactive 3D Hero Wireframe Canvas Script -->
+    <script>
+        window.addEventListener('load', () => {
+            const heroContainer = document.getElementById('hero3DContainer');
+            if (!heroContainer) return;
+            const hScene = new THREE.Scene();
+            const hCamera = new THREE.PerspectiveCamera(45, heroContainer.clientWidth / heroContainer.clientHeight, 0.1, 1000);
+            const hRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+
+            hRenderer.setSize(heroContainer.clientWidth, heroContainer.clientHeight);
+            heroContainer.appendChild(hRenderer.domElement);
+
+            // Core Quantum Torus Geometry
+            const geometry = new THREE.TorusGeometry(2, 0.6, 16, 100);
+            const material = new THREE.MeshBasicMaterial({ color: 0x00f2fe, wireframe: true, transparent: true, opacity: 0.35 });
+            const torus = new THREE.Mesh(geometry, material);
+            hScene.add(torus);
+
+            // Inner Qubit Core
+            const coreGeo = new THREE.IcosahedronGeometry(1.2, 2);
+            const coreMat = new THREE.MeshBasicMaterial({ color: 0x7928ca, wireframe: true, transparent: true, opacity: 0.55 });
+            const core = new THREE.Mesh(coreGeo, coreMat);
+            hScene.add(core);
+
+            hCamera.position.z = 6;
+
+            function animateHero() {
+                requestAnimationFrame(animateHero);
+                torus.rotation.x += 0.005;
+                torus.rotation.y += 0.008;
+                core.rotation.x -= 0.006;
+                core.rotation.y -= 0.004;
+                hRenderer.render(hScene, hCamera);
+            }
+            animateHero();
+        });
+    </script>
+{% endblock %}

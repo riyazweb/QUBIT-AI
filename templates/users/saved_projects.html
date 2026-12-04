@@ -1,0 +1,70 @@
+{% extends "users/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}Saved Projects - QuantumAI Assistant{% endblock %}
+
+{% block dashboard_content %}
+<div class="container py-5">
+    <div class="d-flex align-items-center justify-content-between mb-4" data-aos="fade-down">
+        <div class="d-flex align-items-center gap-3">
+            <img src="{% static 'images/workspace_circuit_studio.jpg' %}" alt="Saved Quantum Projects" class="rounded-3 border" style="width: 58px; height: 58px; object-fit: cover; border-color: #E4E4E7 !important;">
+            <div>
+                <h3 class="text-dark fw-bold mb-1">
+                    <i class="fa-solid fa-folder-open text-primary me-2"></i>Saved Projects &amp; Circuit Repositories
+                </h3>
+                <p class="text-secondary small mb-0">Manage your saved quantum algorithm scripts, OpenQASM files, and experiment runs.</p>
+            </div>
+        </div>
+        <a href="/users/circuit/create/" class="btn btn-info rounded-pill px-4 fw-bold">
+            <i class="fa-solid fa-plus me-2"></i>New Circuit Project
+        </a>
+    </div>
+
+    <div class="row g-4" data-aos="fade-up">
+        <div class="col-md-6 col-lg-4">
+            <div class="glass-card h-100">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <span class="badge bg-primary">Qiskit</span>
+                    <small class="text-muted">Updated 2h ago</small>
+                </div>
+                <h5 class="text-dark fw-bold">Variational Quantum Eigensolver</h5>
+                <p class="text-secondary small mb-3">Molecular energy optimization script for H2 ground state calculation.</p>
+                <div class="d-flex gap-2">
+                    <a href="/simulator/" class="btn btn-outline-info btn-sm rounded-pill w-100">Simulate</a>
+                    <a href="/circuits/optimizer/" class="btn btn-outline-warning btn-sm rounded-pill w-100">Optimize</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="glass-card h-100">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <span class="badge bg-success">OpenQASM 3.0</span>
+                    <small class="text-muted">Updated 1d ago</small>
+                </div>
+                <h5 class="text-dark fw-bold">Grover 4-Qubit Unstructured Search</h5>
+                <p class="text-secondary small mb-3">Oracle operator implementation for 4-qubit target state search.</p>
+                <div class="d-flex gap-2">
+                    <a href="/simulator/" class="btn btn-outline-info btn-sm rounded-pill w-100">Simulate</a>
+                    <a href="/circuits/optimizer/" class="btn btn-outline-warning btn-sm rounded-pill w-100">Optimize</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="glass-card h-100">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <span class="badge bg-info text-dark">Cirq</span>
+                    <small class="text-muted">Updated 3d ago</small>
+                </div>
+                <h5 class="text-dark fw-bold">Quantum Key Distribution (BB84)</h5>
+                <p class="text-secondary small mb-3">Entanglement-based quantum cryptography protocol setup.</p>
+                <div class="d-flex gap-2">
+                    <a href="/simulator/" class="btn btn-outline-info btn-sm rounded-pill w-100">Simulate</a>
+                    <a href="/circuits/optimizer/" class="btn btn-outline-warning btn-sm rounded-pill w-100">Optimize</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

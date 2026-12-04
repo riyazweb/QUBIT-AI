@@ -1,0 +1,20 @@
+# Core Framework & Database
+Django>=5.0,<5.1
+mysqlclient>=2.2.0
+python-dotenv>=1.0.0
+djangorestframework>=3.14.0
+channels>=4.0.0
+
+# Authentication & Forms
+django-allauth>=0.61.0
+django-crispy-forms>=2.1
+crispy-bootstrap5>=2024.2
+
+# Quantum Computing & AI Engines
+qiskit>=1.0.0
+qiskit-aer>=0.13.0
+groq>=0.4.0
+
+# Document & Image Generation
+reportlab>=4.0.0
+pillow>=10.0.0

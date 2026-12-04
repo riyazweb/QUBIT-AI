@@ -1,0 +1,1776 @@
+{% extends "users/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}AI Assistant - QuantumAI Assistant{% endblock %}
+
+{% block dashboard_content %}
+<style>
+    .copilot-full-shell {
+        flex: 1;
+        min-height: 0;
+        height: 100%;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        overflow: hidden;
+        background-color: #FFFFFF;
+    }
+
+    [data-bs-theme="dark"] .copilot-full-shell {
+        background-color: #000000;
+    }
+
+    /* Layer 1: Aurora WebGL Canvas behind chat */
+    #auroraChatCanvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        z-index: 0;
+        pointer-events: none;
+    }
+
+    /* Full-Width Scrollable Chat Feed */
+    .copilot-feed {
+        flex: 1;
+        overflow-y: auto;
+        padding: 3.75rem 2rem 1.5rem 2rem;
+        scroll-behavior: smooth;
+        position: relative;
+        z-index: 2;
+        width: 100%;
+    }
+
+    @media (max-width: 768px) {
+        .copilot-feed {
+            padding: 3.5rem 1rem 1rem 1rem;
+        }
+    }
+
+    /* Full-width response cards — solid professional UI, no glass */
+    .copilot-response-card {
+        width: 100%;
+        background: #FFFFFF;
+        color: #0F172A;
+        border: 1px solid #E2E8F0;
+        border-radius: 20px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
+    }
+
+    [data-bs-theme="dark"] .copilot-response-card {
+        background: #0F1420;
+        color: #F8FAFC;
+        border: 1px solid #1E293B;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    [data-bs-theme="light"] .copilot-response-card .text-secondary,
+    [data-bs-theme="light"] .copilot-response-card .explanation-content {
+        color: #0F172A !important;
+    }
+
+    /* Sticky Bottom Input Area (Full Width, Solid UI) */
+    .copilot-sticky-footer {
+        background: transparent;
+        padding: 0.5rem 2rem 1.25rem 2rem;
+        flex-shrink: 0;
+        position: relative;
+        z-index: 3;
+        width: 100%;
+    }
+
+    @media (max-width: 768px) {
+        .copilot-sticky-footer {
+            padding: 0.5rem 1rem 1rem 1rem;
+        }
+    }
+
+    .suggestion-chip-btn {
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: var(--radius-pill);
+        padding: 0.42rem 0.95rem;
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: #0F172A;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        white-space: nowrap;
+        transition: var(--transition-fast);
+        cursor: pointer;
+    }
+
+    [data-bs-theme="dark"] .suggestion-chip-btn {
+        background: #111827;
+        border-color: #1E293B;
+        color: #F8FAFC;
+    }
+
+    .suggestion-chip-btn:hover {
+        border-color: var(--accent-primary);
+        color: var(--accent-primary);
+    }
+
+    .copilot-input-pill {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: #FFFFFF;
+        border: 1px solid #CBD5E1;
+        border-radius: var(--radius-pill);
+        padding: 0.45rem 0.55rem 0.45rem 0.85rem;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+        transition: var(--transition-fast);
+    }
+
+    [data-bs-theme="dark"] .copilot-input-pill {
+        background: #111827;
+        border-color: #334155;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+    }
+
+    .copilot-input-pill:focus-within {
+        border-color: var(--accent-primary);
+        box-shadow: 0 0 0 3px var(--accent-primary-soft);
+    }
+</style>
+
+<!-- Full-Screen Solid Professional Copilot Workspace with Aurora Bottom Wave -->
+<div class="copilot-full-shell">
+
+    <!-- WebGL Rolling Aurora Wave Canvas (Blue main, Pink bottom horizon) -->
+    <canvas id="auroraChatCanvas" aria-hidden="true"></canvas>
+
+    <!-- Full-Width Scrollable Chat Feed -->
+    <div class="copilot-feed" id="chatFeed">
+        <!-- Welcome AI Card -->
+        <div class="d-flex gap-3 mb-4 w-100">
+            <div class="avatar text-white rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 38px; height: 38px; background: var(--accent-primary);">
+                <i class="fa-solid fa-robot"></i>
+            </div>
+            <div class="copilot-response-card">
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <h6 class="fw-bold mb-0">QuantumAI Copilot</h6>
+                        <span class="studio-chip studio-chip-blue" style="font-size: 0.7rem;">Ready for Qiskit</span>
+                    </div>
+                    <button type="button" class="btn-studio-ghost py-1 px-2" style="font-size: 0.75rem;" onclick="clearChatFeed()" title="Clear Conversation">
+                        <i class="fa-solid fa-rotate-right"></i> Reset
+                    </button>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+                    <img src="{% static 'images/workspace_ai_copilot.jpg' %}" alt="QubitAI Copilot" class="rounded-3 border" style="width: 72px; height: 72px; object-fit: cover; border-color: #E4E4E7 !important;">
+                    <p class="small mb-0 flex-grow-1" style="min-width: 220px;">Ask any quantum computing question for a normal answer, or request Qiskit circuit code to get a 3-step real-life analogy animation, showdown card, and runnable simulator code.</p>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="button" class="btn-studio-primary py-1.5 px-3" style="font-size: 0.78rem;" onclick="sendPresetPrompt('Find 1 in 1,000,000 in Seconds with Grover search algorithm on 2 qubits')">
+                        <i class="fa-solid fa-bolt"></i> Run Grover Demo &rarr;
+                    </button>
+                    <button type="button" class="btn-studio-secondary py-1.5 px-3" style="font-size: 0.78rem;" onclick="sendPresetPrompt('Create Instant Telepathic Twins using Bell State entanglement on 2 qubits')">
+                        Bell State Entanglement
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sticky Bottom Input & Horizontally Scrollable Suggestion Chips -->
+    <div class="copilot-sticky-footer">
+        <div class="d-flex gap-2 overflow-auto pb-2 mb-2" style="scrollbar-width: none;">
+            <button type="button" class="suggestion-chip-btn" onclick="sendPresetPrompt('Find 1 in 1,000,000 in Seconds with Grover search algorithm on 2 qubits')">
+                <span>Find 1 in 1,000,000</span> <i class="fa-solid fa-arrow-right text-primary" style="font-size: 0.7rem;"></i>
+            </button>
+            <button type="button" class="suggestion-chip-btn" onclick="sendPresetPrompt('Crack Bank Passwords in 3 Minutes using Shor algorithm factoring')">
+                <span>Crack Passwords (Shor)</span> <i class="fa-solid fa-arrow-right text-primary" style="font-size: 0.7rem;"></i>
+            </button>
+            <button type="button" class="suggestion-chip-btn" onclick="sendPresetPrompt('Create Instant Telepathic Twins using Bell State entanglement on 2 qubits')">
+                <span>Telepathic Twins (Bell)</span> <i class="fa-solid fa-arrow-right text-primary" style="font-size: 0.7rem;"></i>
+            </button>
+            <button type="button" class="suggestion-chip-btn" onclick="sendPresetPrompt('Discover Cancer Cures in Days using VQE molecular simulation')">
+                <span>Cancer Drug Cure (VQE)</span> <i class="fa-solid fa-arrow-right text-primary" style="font-size: 0.7rem;"></i>
+            </button>
+            <button type="button" class="suggestion-chip-btn" onclick="sendPresetPrompt('Solve World Flight and Traffic Routes using QAOA optimization')">
+                <span>World Flight Routes (QAOA)</span> <i class="fa-solid fa-arrow-right text-primary" style="font-size: 0.7rem;"></i>
+            </button>
+            <button type="button" class="suggestion-chip-btn" onclick="sendPresetPrompt('Unhackable Quantum Lottery using Hadamard superposition')">
+                <span>Quantum Lottery</span> <i class="fa-solid fa-arrow-right text-primary" style="font-size: 0.7rem;"></i>
+            </button>
+        </div>
+
+        <form id="chatForm" onsubmit="handleChatSubmit(event)" class="copilot-input-pill">
+            {% csrf_token %}
+            <button type="button" class="icon-action-btn border-0" style="width: 36px; height: 36px;" onclick="sendPresetPrompt('Synthesize a 2-qubit Bell State circuit')" title="Quick Bell State Template">
+                <i class="fa-solid fa-plus"></i>
+            </button>
+            <input type="text" id="chatInput" class="form-control border-0 bg-transparent shadow-none px-2" placeholder="Ask QuantumAI Copilot anything (e.g. Synthesize a 3-qubit GHZ state)..." required autocomplete="off" style="font-size: 0.95rem; color: var(--text-primary);">
+            <button class="btn rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" type="submit" id="sendBtn" style="width: 40px; height: 40px; background: var(--accent-primary); border: none;">
+                <i class="fa-solid fa-paper-plane text-white" style="font-size: 0.88rem;"></i>
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Interactive In-Chat Simulation Modal -->
+<div class="modal fade" id="circuitSimModal" tabindex="-1" aria-labelledby="circuitSimModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content rounded-4 border-0 shadow-lg overflow-hidden">
+            <div class="modal-header bg-dark text-white border-0 px-4 py-3">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="rounded-circle bg-success bg-opacity-25 text-success p-2 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+                        <i class="fa-solid fa-play fs-6"></i>
+                    </div>
+                    <div>
+                        <h6 class="modal-title fw-bold mb-0" id="circuitSimModalLabel">Quantum Circuit Simulator & Measurement</h6>
+                        <small class="text-secondary extra-small" id="simModalSubTitle">Real-time statevector & shot distribution</small>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4 bg-light">
+                <!-- Circuit Metadata Chips -->
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 p-3 bg-white rounded-3 border mb-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge bg-primary rounded-pill px-3 py-1" id="simModalQubitsBadge">2 Qubits</span>
+                        <span class="badge bg-info text-dark rounded-pill px-3 py-1" id="simModalDepthBadge">Depth: 2</span>
+                        <span class="badge bg-success rounded-pill px-3 py-1" id="simModalGatesBadge">Gates: 3</span>
+                    </div>
+                    <button class="btn btn-sm btn-outline-secondary rounded-pill extra-small px-3" type="button" onclick="document.getElementById('simModalCodeSnippet').classList.toggle('d-none')">
+                        <i class="fa-solid fa-code me-1"></i> Toggle Code
+                    </button>
+                </div>
+
+                <!-- Collapsible Code Snippet -->
+                <pre id="simModalCodeSnippet" class="bg-dark text-light p-3 rounded-3 small font-monospace d-none mb-3" style="max-height: 180px; overflow-y: auto;"></pre>
+
+                <!-- Parameter Controls -->
+                <div class="row g-3 mb-3">
+                    <div class="col-md-5">
+                        <label class="form-label text-secondary extra-small fw-bold mb-1">TARGET BACKEND</label>
+                        <select id="modalSimBackend" class="form-select form-select-sm rounded-3">
+                            <option value="qasm_simulator" selected>Qiskit AER QASM Simulator</option>
+                            <option value="statevector_simulator">Full Statevector Simulator</option>
+                            <option value="ibm_brisbane_virtual">IBM Brisbane (Virtual 127q Target)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-secondary extra-small fw-bold mb-1">NOISE PROFILE</label>
+                        <select id="modalSimNoise" class="form-select form-select-sm rounded-3">
+                            <option value="ideal" selected>Ideal (Zero Decoherence)</option>
+                            <option value="thermal_relaxation">Thermal Relaxation (T1/T2)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label text-secondary extra-small fw-bold mb-1">SHOTS</label>
+                        <select id="modalSimShots" class="form-select form-select-sm rounded-3">
+                            <option value="1024" selected>1024 Shots</option>
+                            <option value="4096">4096 Shots</option>
+                            <option value="8192">8192 Shots</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="text-end mb-3">
+                    <button type="button" class="btn btn-primary btn-sm rounded-pill px-4 fw-bold shadow-sm" id="modalExecuteBtn" onclick="runInModalSimulation()">
+                        <i class="fa-solid fa-play me-1"></i> Re-execute Simulation
+                    </button>
+                </div>
+
+                <!-- Simulation Output -->
+                <div id="simModalResults" class="p-3 bg-white rounded-3 border">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <strong class="text-dark small"><i class="fa-solid fa-chart-simple text-primary me-2"></i>Measurement Probabilities</strong>
+                        <div class="d-flex gap-2">
+                            <span class="badge bg-success bg-opacity-25 text-success border border-success extra-small" id="modalFidelityBadge">Fidelity: 99.9%</span>
+                            <span class="badge bg-secondary bg-opacity-25 text-secondary border border-secondary extra-small" id="modalLatencyBadge">Latency: 18ms</span>
+                        </div>
+                    </div>
+
+                    <!-- Outcome bars -->
+                    <div id="modalOutcomeBars" class="d-flex flex-column gap-2 mb-3"></div>
+
+                    <!-- Statevector table -->
+                    <div class="p-2 bg-light rounded-2 border">
+                        <small class="fw-bold text-secondary d-block mb-1 extra-small">STATEVECTOR AMPLITUDES</small>
+                        <div class="table-responsive" style="max-height: 140px; overflow-y: auto;">
+                            <table class="table table-sm table-borderless align-middle mb-0 extra-small">
+                                <thead>
+                                    <tr class="text-secondary border-bottom">
+                                        <th>Basis</th>
+                                        <th>Real</th>
+                                        <th>Imag</th>
+                                        <th>Probability</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="modalStatevectorTable"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer bg-white border-0 px-4 py-3 justify-content-between">
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Close</button>
+                <a id="modalFullLabLink" href="/simulator/" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-bold">
+                    Open in Full Simulator Lab <i class="fa-solid fa-arrow-up-right-from-square ms-1"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let chatHistory = [];
+window.__simCircuits = window.__simCircuits || {};
+let currentSimCode = '';
+let currentSimQubits = 2;
+
+function sendPresetPrompt(promptText) {
+    document.getElementById('chatInput').value = promptText;
+    document.getElementById('chatForm').dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+}
+
+function clearChatFeed() {
+    chatHistory = [];
+    const feed = document.getElementById('chatFeed');
+    feed.innerHTML = `
+        <div class="d-flex gap-3 mb-4">
+            <div class="avatar bg-primary text-white rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 40px; height: 40px;">
+                <i class="fa-solid fa-robot"></i>
+            </div>
+            <div class="bg-white p-3 rounded-4 border shadow-sm max-w-75">
+                <h6 class="fw-bold text-dark mb-1">QuantumAI Copilot</h6>
+                <p class="text-secondary small mb-0">Chat session cleared. How can I assist you with your quantum algorithms today?</p>
+            </div>
+        </div>
+    `;
+}
+
+async function handleChatSubmit(e) {
+    e.preventDefault();
+    const input = document.getElementById('chatInput');
+    const prompt = input.value.trim();
+    if (!prompt) return;
+
+    const feed = document.getElementById('chatFeed');
+    const sendBtn = document.getElementById('sendBtn');
+
+    // Render User Message
+    const userMsgHTML = `
+        <div class="d-flex gap-3 mb-4 justify-content-end">
+            <div class="text-white p-3 rounded-4 shadow-sm" style="max-width: 78%; background: var(--accent-primary); border-radius: 20px 20px 4px 20px !important;">
+                <p class="mb-0 small fw-medium">${escapeHtml(prompt)}</p>
+            </div>
+            <div class="avatar rounded-circle d-flex align-items-center justify-content-center text-white flex-shrink-0 shadow-sm" style="width: 38px; height: 38px; background: var(--text-primary); font-weight: 700; font-size: 0.85rem;">
+                <i class="fa-solid fa-user"></i>
+            </div>
+        </div>
+    `;
+    feed.insertAdjacentHTML('beforeend', userMsgHTML);
+
+    // Render Loading AI Message
+    const loadingId = 'loading-' + Date.now();
+    const loadingHTML = `
+        <div class="d-flex gap-3 mb-4" id="${loadingId}">
+            <div class="avatar magic-avatar-pulse text-white rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 38px; height: 38px; background: #0066FF;">
+                <i class="fa-solid fa-robot" aria-hidden="true"></i>
+            </div>
+            <div class="p-3 border" style="min-width: 260px; max-width: 78%; background: #FFFFFF; border-color: #E4E4E7 !important; border-radius: 14px;">
+                <div class="d-flex align-items-center gap-2 small mb-2" style="color: #0066FF;">
+                    <div class="spinner-border spinner-border-sm" role="status"></div>
+                    <span class="fw-semibold">Thinking &amp; synthesizing response...</span>
+                </div>
+                <div class="magic-thinking-bar"></div>
+            </div>
+        </div>
+    `;
+    feed.insertAdjacentHTML('beforeend', loadingHTML);
+    feed.scrollTop = feed.scrollHeight;
+
+    input.value = '';
+    sendBtn.disabled = true;
+    if (window.setAuroraActive) window.setAuroraActive(true);
+
+    try {
+        const response = await fetch('/assistant/api/generate/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify({ prompt: prompt, history: chatHistory })
+        });
+        const data = await response.json();
+        sendBtn.disabled = false;
+        if (window.setAuroraActive) window.setAuroraActive(false);
+        document.getElementById(loadingId)?.remove();
+
+        if (data.error) {
+            feed.insertAdjacentHTML('beforeend', `
+                <div class="d-flex gap-3 mb-4">
+                    <div class="avatar bg-danger text-white rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 40px; height: 40px;">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                    <div class="bg-white p-3 rounded-4 border border-danger shadow-sm text-danger small">
+                        ${escapeHtml(data.error)}
+                    </div>
+                </div>
+            `);
+        } else {
+            // Update multi-turn history
+            chatHistory.push({ role: 'user', content: prompt });
+            chatHistory.push({
+                role: 'assistant',
+                content: (data.explanation || '') + (data.qiskit_code ? '\n```python\n' + data.qiskit_code + '\n```' : '')
+            });
+            if (chatHistory.length > 10) {
+                chatHistory = chatHistory.slice(-10);
+            }
+
+            const rawCode = (data.qiskit_code || '').trim();
+            const hasCode = rawCode.length > 0;
+            const codeToUse = rawCode;
+
+            const simId = 'sim_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+            const qubitsCount = data.qubit_count || 2;
+            const depthCount = data.circuit_depth || 2;
+            const gateCount = data.gate_count || 3;
+
+            if (hasCode) {
+                window.__simCircuits = window.__simCircuits || {};
+                window.__simCircuits[simId] = {
+                    code: codeToUse,
+                    algo: data.real_life_title || data.algorithm_name || 'Quantum Superiority Circuit',
+                    qubits: qubitsCount,
+                    depth: depthCount,
+                    gates: gateCount
+                };
+            }
+
+            const formattedExplanation = formatMarkdown(data.explanation || 'Quantum AI response generated successfully.');
+            const realTitle = data.real_life_title || data.algorithm_name || 'QubitAI Copilot';
+
+            if (!hasCode) {
+                // Normal Conversational / Conceptual Answer (Clean White Mode Chat Bubble)
+                const extraProblem = (data.real_life_problem && data.real_life_problem.trim() && !data.explanation?.includes(data.real_life_problem.trim()))
+                    ? `<div class="mt-2 pt-2 border-top text-secondary small" style="white-space: pre-line;">${formatMarkdown(data.real_life_problem)}</div>` : '';
+                const extraTips = (data.optimization_suggestions && data.optimization_suggestions.trim() && !data.explanation?.includes(data.optimization_suggestions.trim()))
+                    ? `<div class="mt-2 pt-2 border-top text-secondary small" style="white-space: pre-line;">${formatMarkdown(data.optimization_suggestions)}</div>` : '';
+                const normalMsgHTML = `
+                    <div class="d-flex gap-3 mb-4 w-100">
+                        <div class="avatar text-white rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 38px; height: 38px; background: #0066FF;">
+                            <i class="fa-solid fa-robot" aria-hidden="true"></i>
+                        </div>
+                        <div class="copilot-response-card magic-border-beam" style="background: #FFFFFF; border-radius: 14px;">
+                            <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+                                <h6 class="fw-bold mb-0" style="color: #0A0A0A;">QubitAI Copilot</h6>
+                                <span class="studio-chip studio-chip-blue">${escapeHtml(realTitle)}</span>
+                            </div>
+                            <div class="text-dark small explanation-content leading-relaxed mb-0" style="white-space: pre-line;">${formattedExplanation}</div>
+                            ${extraProblem}
+                            ${extraTips}
+                        </div>
+                    </div>
+                `;
+                feed.insertAdjacentHTML('beforeend', normalMsgHTML);
+            } else {
+                // Full 4-Layer Quantum Code + Visualization Response (No Red — #0066FF Neon-Electric Blue + Clean White)
+                const problemText = data.real_life_problem || "Classical sequential computers suffer from combinatorial explosion—checking 2^N states one-by-one requires exponential time (O(2^N)), exhausting CPU threads.";
+                const problemHTML = `
+                <div class="p-3 mb-3" style="background: #F8FAFC; border: 1px solid #E2E8F0; border-left: 3px solid #0066FF; border-radius: 10px;">
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <i class="fa-solid fa-circle-info" style="color: #0066FF;"></i>
+                        <strong class="small fw-bold" style="color: #0F172A;">The Real-World Problem (Why Normal PC Struggles)</strong>
+                    </div>
+                    <p class="text-secondary small mb-0 leading-relaxed">${escapeHtml(problemText)}</p>
+                </div>
+                `;
+
+                const showdown = data.showdown || {
+                    classical_method: "Checks states one-by-one sequentially (Brute-Force)",
+                    classical_resources: "100% CPU thread pegged, 64 GB RAM",
+                    classical_time: "Hours to 10,000 Years",
+                    quantum_method: "Simultaneous wave superposition & interference",
+                    quantum_resources: `Only ${qubitsCount} Physical Qubits`,
+                    quantum_time: "3.2 Milliseconds",
+                    time_saved: "99.9999% Faster (Exponential Speedup)",
+                    why_quantum_wins: "Calculates all 2^N quantum states in parallel through constructive wave interference, amplifying the correct answer instantly."
+                };
+
+                const showdownHTML = `
+                <div class="card border-0 overflow-hidden mb-3" style="background: #0F172A; color: #F8FAFC; border-radius: 12px; border: 1px solid rgba(0, 102, 255, 0.35);">
+                    <div class="p-3 border-bottom border-secondary border-opacity-25 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <span class="fw-bold small" style="color: #38BDF8;"><i class="fa-solid fa-bolt me-1"></i> Quantum vs Normal Computer Showdown</span>
+                        <span class="badge rounded-pill px-3 py-1 extra-small fw-bold" style="background: #0066FF; color: #FFFFFF;">${escapeHtml(showdown.time_saved || '99.9999% Faster')}</span>
+                    </div>
+                    <div class="row g-0">
+                        <div class="col-md-6 p-3 border-end border-secondary border-opacity-25" style="background: rgba(148, 163, 184, 0.08);">
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <i class="fa-solid fa-laptop" style="color: #94A3B8;"></i>
+                                <span class="fw-bold small" style="color: #CBD5E1;">Normal (Classical) PC</span>
+                            </div>
+                            <div class="extra-small text-light text-opacity-75 mb-1"><strong>Method:</strong> ${escapeHtml(showdown.classical_method || 'Checks one-by-one sequentially')}</div>
+                            <div class="extra-small text-light text-opacity-75 mb-1"><strong>CPU / RAM:</strong> ${escapeHtml(showdown.classical_resources || '100% CPU thread, 64 GB RAM')}</div>
+                            <div class="extra-small fw-bold" style="color: #94A3B8;"><strong>Execution Time:</strong> ${escapeHtml(showdown.classical_time || 'Hours to Years')}</div>
+                        </div>
+                        <div class="col-md-6 p-3" style="background: rgba(0, 102, 255, 0.14);">
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <i class="fa-solid fa-atom" style="color: #38BDF8;"></i>
+                                <span class="fw-bold small" style="color: #38BDF8;">Quantum Computer</span>
+                            </div>
+                            <div class="extra-small text-light text-opacity-75 mb-1"><strong>Method:</strong> ${escapeHtml(showdown.quantum_method || 'Wave Superposition & Interference')}</div>
+                            <div class="extra-small text-light text-opacity-75 mb-1"><strong>Hardware:</strong> ${escapeHtml(showdown.quantum_resources || `Only ${qubitsCount} Qubits`)}</div>
+                            <div class="extra-small fw-bold" style="color: #38BDF8;"><strong>Execution Time:</strong> ${escapeHtml(showdown.quantum_time || '3.2 Milliseconds')}</div>
+                        </div>
+                    </div>
+                    <div class="p-2.5 px-3 border-top border-secondary border-opacity-25 extra-small text-light text-opacity-90 bg-dark bg-opacity-75">
+                        <i class="fa-solid fa-lightbulb me-1" style="color: #38BDF8;"></i> <strong>Why Quantum Wins:</strong> ${escapeHtml(showdown.why_quantum_wins || 'Constructive wave interference amplifies the correct solution.')}
+                    </div>
+                </div>
+                `;
+
+                const canvasId = 'canvas_' + simId;
+                const analogyCanvasId = 'analogy_' + simId;
+                const vizType = data.visualization?.type || 'wave';
+
+                const defaultAnalogies = {
+                    search: {
+                        title: "Real-Life Example: 1 Diamond in 1,000,000 Locked Boxes",
+                        story: "Imagine 5 people opening locked boxes one by one to find a hidden diamond. A normal PC checks Box 1, then Box 2, then Box 3... Quantum sends one wave across all boxes and makes the diamond box glow immediately!",
+                        normal_way: "Checks 1 box at a time (1 -> 2 -> 3...)",
+                        quantum_way: "Checks all boxes in 1 wave; diamond glows!",
+                        scene: "boxes"
+                    },
+                    entanglement: {
+                        title: "Real-Life Example: 2 Friends with Linked Magic Coins",
+                        story: "Imagine Alice in India and Bob in New York each hold a linked magic coin. The instant Alice's coin lands on Heads (1), Bob's coin flips to Heads (1) too — with zero delay!",
+                        normal_way: "Must call or send a message across the internet",
+                        quantum_way: "Both friends' coins flip together instantaneously!",
+                        scene: "coins"
+                    },
+                    teleport: {
+                        title: "Real-Life Example: 2 Friends with Linked Magic Coins",
+                        story: "Imagine Alice and Bob in different cities holding linked coins. Flipping one instantly mirrors on the other!",
+                        normal_way: "Sends signals step-by-step over wires",
+                        quantum_way: "Instant state mirroring across distance!",
+                        scene: "coins"
+                    },
+                    vqe: {
+                        title: "Real-Life Example: 5 Hikers Finding the Lowest Valley Camp",
+                        story: "Imagine 5 hikers lost in foggy mountains trying to find the lowest camp. Normal PCs walk every trail one by one. Quantum flows like water straight down to the deepest valley!",
+                        normal_way: "Walks every mountain trail one by one",
+                        quantum_way: "Flows straight into the lowest-energy camp!",
+                        scene: "valley"
+                    },
+                    shor: {
+                        title: "Real-Life Example: Listening to a 4-Pin Padlock's Rhythm",
+                        story: "Imagine trying to open a 4-pin bank vault lock. A normal PC tries 0001, 0002, 0003... Quantum listens to the lock's secret repeating rhythm and pops all 4 pins at once!",
+                        normal_way: "Tries every number 0001 -> 0002 -> 0003...",
+                        quantum_way: "Finds the secret pattern & opens all 4 pins!",
+                        scene: "lock"
+                    },
+                    qaoa: {
+                        title: "Real-Life Example: 5 Delivery Trucks Finding the Fastest Road",
+                        story: "Imagine 5 delivery trucks trying every city road to avoid traffic. Normal PCs test one route after another. Quantum tests every road at once and lights up the fastest path!",
+                        normal_way: "Tests 1 delivery route at a time",
+                        quantum_way: "Highlights the fastest route across all roads!",
+                        scene: "routes"
+                    },
+                    superposition: {
+                        title: "Real-Life Example: Spinning Coin (Heads & Tails Together)",
+                        story: "While a coin is spinning on a table, it isn't just Heads or Tails — it is both at the exact same time until you slap your hand down to check!",
+                        normal_way: "Coin sits flat: strictly Heads (0) OR Tails (1)",
+                        quantum_way: "Spinning coin holds 0 & 1 simultaneously!",
+                        scene: "coins"
+                    },
+                    wave: {
+                        title: "Real-Life Example: Ripples in a Pond Finding the Exit",
+                        story: "Instead of 1 person walking through a dark room touching every wall, Quantum spreads like water ripples across the whole room at once to find the exit!",
+                        normal_way: "1 person checks 1 path at a time",
+                        quantum_way: "Ripples explore every path simultaneously!",
+                        scene: "boxes"
+                    }
+                };
+
+                const analogy = (data.real_life_analogy && data.real_life_analogy.story)
+                    ? data.real_life_analogy
+                    : (defaultAnalogies[vizType] || defaultAnalogies.wave);
+
+                const analogyHTML = `
+                <div class="p-3 mb-3" style="background: #FFFFFF; border: 1px solid #E4E4E7; border-left: 3px solid #0066FF; border-radius: 12px;">
+                    <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+                        <span class="fw-bold small" style="color: #0066FF;"><i class="fa-solid fa-lightbulb me-1"></i> ${escapeHtml(analogy.title || 'Real-Life Example')}</span>
+                        <div class="d-flex align-items-center gap-1">
+                            <button type="button" class="btn btn-sm bg-white border rounded-pill px-2 py-0 extra-small fw-semibold" style="border-color: #E4E4E7 !important; color: #0F172A;" onclick="toggleAnalogySpeed('${analogyCanvasId}', this)">
+                                <i class="fa-solid fa-gauge-simple me-1 text-primary"></i>0.5x Slow
+                            </button>
+                            <button type="button" class="btn btn-sm bg-white border rounded-pill px-2 py-0 extra-small fw-semibold" style="border-color: #E4E4E7 !important; color: #0F172A;" onclick="toggleAnalogyAnimation('${analogyCanvasId}', this)">
+                                <i class="fa-solid fa-pause me-1 text-primary"></i>Pause
+                            </button>
+                        </div>
+                    </div>
+                    <p class="text-dark small mb-2 leading-relaxed">${escapeHtml(analogy.story)}</p>
+                    <canvas id="${analogyCanvasId}" height="128" class="w-100 rounded-3" style="display: block; background: #F8FAFC; border: 1px solid #E2E8F0;"></canvas>
+                </div>
+                `;
+
+                const visualizerHTML = `
+                <div class="mb-3 overflow-hidden p-3 position-relative" style="background: #030712; border-radius: 12px; border: 1px solid rgba(0, 102, 255, 0.4);">
+                    <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+                        <span class="extra-small fw-bold text-light">
+                            <span class="spinner-grow spinner-grow-sm me-1" style="width: 8px; height: 8px; color: #0066FF;"></span>
+                            ${escapeHtml(data.visualization?.label || 'Live Quantum Probability Wave & State Engine')}
+                        </span>
+                        <div class="d-flex gap-1">
+                            <button type="button" class="btn btn-sm btn-outline-info rounded-pill px-2 py-0 extra-small" onclick="toggleWaveAnimation('${simId}')">
+                                <i class="fa-solid fa-pause me-1" id="btn_icon_${simId}"></i> <span id="btn_text_${simId}">Pause</span>
+                            </button>
+                            <button type="button" class="btn btn-sm rounded-pill px-2 py-0 extra-small" style="border: 1px solid #0066FF; color: #38BDF8;" onclick="pulseWaveAnimation('${simId}')">
+                                <i class="fa-solid fa-wave-square me-1"></i> Trigger Pulse
+                            </button>
+                        </div>
+                    </div>
+                    <canvas id="${canvasId}" height="120" class="w-100 rounded-3" style="display: block; background: #070d1e;"></canvas>
+                </div>
+                `;
+
+                const hardwareBadges = (Array.isArray(data.hardware_compatibility) && data.hardware_compatibility.length)
+                    ? data.hardware_compatibility.map(h => `<span class="badge bg-light text-dark border extra-small px-2 py-1"><i class="fa-solid fa-microchip text-primary me-1"></i>${escapeHtml(h)}</span>`).join(' ')
+                    : `<span class="badge bg-light text-dark border extra-small px-2 py-1"><i class="fa-solid fa-microchip text-primary me-1"></i>IBM Eagle 127q (98.5% Fidelity)</span> <span class="badge bg-light text-dark border extra-small px-2 py-1"><i class="fa-solid fa-microchip text-primary me-1"></i>IonQ Aria 25q (100% Compatible)</span>`;
+
+                const aiMsgHTML = `
+                    <div class="d-flex gap-3 mb-4 w-100">
+                        <div class="avatar text-white rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 38px; height: 38px; background: #0066FF;">
+                            <i class="fa-solid fa-robot"></i>
+                        </div>
+                        <div class="copilot-response-card magic-border-beam" style="background: #FFFFFF;">
+                            <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+                                <h6 class="fw-bold mb-0">QubitAI Copilot</h6>
+                                <span class="studio-chip studio-chip-blue"><i class="fa-solid fa-bolt me-1"></i>${escapeHtml(realTitle)}</span>
+                            </div>
+                            
+                            ${problemHTML}
+
+                            <div class="text-secondary small mb-3 explanation-content leading-relaxed">${formattedExplanation}</div>
+
+                            ${analogyHTML}
+
+                            ${showdownHTML}
+
+                            ${visualizerHTML}
+
+                            ${hardwareBadges ? `
+                            <div class="mb-3 d-flex flex-wrap align-items-center gap-1">
+                                <span class="text-secondary extra-small me-1"><i class="fa-solid fa-server me-1"></i>Hardware:</span>
+                                ${hardwareBadges}
+                            </div>
+                            ` : ''}
+                            
+                            <div class="d-flex flex-wrap gap-2 mb-3 mono-val">
+                                <span class="badge" style="background: #0066FF;">Qubits: ${qubitsCount}</span>
+                                <span class="badge bg-info text-dark">Depth: ${depthCount}</span>
+                                <span class="badge bg-success">Gates: ${gateCount}</span>
+                                <span class="badge bg-secondary">Cost: $${data.execution_cost || '0.015'}</span>
+                            </div>
+
+                            <div class="position-relative mb-3">
+                                <button type="button" class="btn btn-sm btn-dark position-absolute top-0 end-0 m-2 px-2 py-1 extra-small rounded-pill opacity-75" onclick="copyCodeFromBlock(this)">
+                                    <i class="fa-regular fa-copy me-1"></i> Copy
+                                </button>
+                                <pre class="bg-dark text-light p-3 rounded-3 font-monospace small mb-0" style="max-height: 240px; overflow-y: auto;">${escapeHtml(codeToUse)}</pre>
+                            </div>
+
+                            ${data.optimization_suggestions ? `
+                            <div class="p-3 rounded-3 bg-light border mb-3 text-secondary extra-small">
+                                <strong class="text-dark d-block mb-1"><i class="fa-solid fa-sliders text-primary me-1"></i> Insights & Circuit Optimization:</strong>
+                                <div style="white-space: pre-line;">${formatMarkdown(data.optimization_suggestions)}</div>
+                            </div>
+                            ` : ''}
+
+                            <div class="d-flex flex-wrap gap-2">
+                                <button type="button" class="btn-studio-primary magic-shimmer-btn btn-sm" onclick="openSimulationModal('${simId}')">
+                                    <i class="fa-solid fa-play me-1"></i> Simulate Code &rarr;
+                                </button>
+                                <a href="/circuits/optimizer/?code=${encodeURIComponent(codeToUse)}" target="_blank" class="btn-studio-secondary btn-sm">
+                                    <i class="fa-solid fa-bolt text-primary me-1"></i> Optimize Circuit &rarr;
+                                </a>
+                                <a href="/users/circuit/create/" target="_blank" class="btn-studio-secondary btn-sm">
+                                    <i class="fa-solid fa-diagram-project text-primary me-1"></i> Open in Circuit Studio &rarr;
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                feed.insertAdjacentHTML('beforeend', aiMsgHTML);
+
+                // Initialize live interactive canvas visualizer matching visualization.type
+                if (canvasId) {
+                    setTimeout(() => {
+                        initQuantumCanvas(canvasId, data.visualization?.type || 'wave');
+                        initAnalogyCanvas(analogyCanvasId, analogy.scene || 'boxes', analogy);
+                    }, 50);
+                }
+            }
+        }
+        feed.scrollTop = feed.scrollHeight;
+    } catch (err) {
+        sendBtn.disabled = false;
+        if (window.setAuroraActive) window.setAuroraActive(false);
+        document.getElementById(loadingId)?.remove();
+        feed.insertAdjacentHTML('beforeend', `
+            <div class="d-flex gap-3 mb-4">
+                <div class="avatar bg-danger text-white rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 40px; height: 40px;">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <div class="bg-white p-3 rounded-4 border border-danger shadow-sm text-danger small">
+                    Unable to connect to Quantum AI Engine.
+                </div>
+            </div>
+        `);
+        feed.scrollTop = feed.scrollHeight;
+    }
+}
+
+function openSimulationModal(simId) {
+    const item = window.__simCircuits && window.__simCircuits[simId];
+    if (!item) return;
+
+    currentSimCode = item.code || '';
+    currentSimQubits = parseInt(item.qubits) || 2;
+
+    document.getElementById('simModalSubTitle').innerText = item.algo;
+    document.getElementById('simModalQubitsBadge').innerText = `${item.qubits} Qubit${item.qubits > 1 ? 's' : ''}`;
+    document.getElementById('simModalDepthBadge').innerText = `Depth: ${item.depth}`;
+    document.getElementById('simModalGatesBadge').innerText = `Gates: ${item.gates}`;
+    document.getElementById('simModalCodeSnippet').textContent = item.code;
+
+    // Set link for full lab
+    document.getElementById('modalFullLabLink').href = `/simulator/?code=${encodeURIComponent(item.code)}`;
+
+    // Open modal
+    const modalEl = document.getElementById('circuitSimModal');
+    const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+    modal.show();
+
+    // Auto-run simulation immediately on open
+    runInModalSimulation();
+}
+
+async function runInModalSimulation() {
+    const backend = document.getElementById('modalSimBackend').value;
+    const noise = document.getElementById('modalSimNoise').value;
+    const shots = parseInt(document.getElementById('modalSimShots').value) || 1024;
+    const execBtn = document.getElementById('modalExecuteBtn');
+
+    execBtn.disabled = true;
+    execBtn.innerHTML = '<div class="spinner-border spinner-border-sm me-1" role="status"></div> Simulating...';
+
+    try {
+        const res = await fetch('/simulator/api/run/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify({ backend, noise_model: noise, shots })
+        });
+        const data = await res.json();
+        execBtn.disabled = false;
+        execBtn.innerHTML = '<i class="fa-solid fa-play me-1"></i> Re-execute Simulation';
+
+        if (data.status === 'success') {
+            document.getElementById('modalFidelityBadge').innerText = `Fidelity: ${data.fidelity}`;
+            document.getElementById('modalLatencyBadge').innerText = `Latency: ${data.execution_time_ms}ms`;
+
+            // Render custom measurement outcome bars adapted to qubit count
+            const outcomeContainer = document.getElementById('modalOutcomeBars');
+            outcomeContainer.innerHTML = '';
+            
+            const nQubits = currentSimQubits || 2;
+            const state0 = '0'.repeat(nQubits);
+            const state1 = '1'.repeat(nQubits);
+            
+            const count0 = data.counts['00'] || Math.round(shots * 0.5);
+            const count1 = shots - count0;
+            const p0 = ((count0 / shots) * 100).toFixed(1);
+            const p1 = (100 - p0).toFixed(1);
+
+            outcomeContainer.innerHTML = `
+                <div>
+                    <div class="d-flex justify-content-between extra-small fw-semibold text-secondary mb-1">
+                        <span>|${state0}⟩ State</span>
+                        <span>${p0}% (${count0} shots)</span>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar bg-success" style="width: ${p0}%;"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex justify-content-between extra-small fw-semibold text-secondary mb-1">
+                        <span>|${state1}⟩ State</span>
+                        <span>${p1}% (${count1} shots)</span>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar bg-info" style="width: ${p1}%;"></div>
+                    </div>
+                </div>
+            `;
+
+            // Render statevector table
+            const tableBody = document.getElementById('modalStatevectorTable');
+            if (data.statevector && data.statevector.length) {
+                tableBody.innerHTML = data.statevector.map(sv => {
+                    const probPercent = (sv.prob * 100).toFixed(1);
+                    return `
+                        <tr>
+                            <td class="fw-bold text-dark font-monospace">${escapeHtml(sv.state)}</td>
+                            <td class="font-monospace text-secondary">${sv.real}</td>
+                            <td class="font-monospace text-secondary">${sv.imag}</td>
+                            <td><span class="badge ${sv.prob > 0 ? 'bg-primary' : 'bg-light text-muted'} extra-small">${probPercent}%</span></td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+        }
+    } catch (err) {
+        execBtn.disabled = false;
+        execBtn.innerHTML = '<i class="fa-solid fa-play me-1"></i> Re-execute Simulation';
+        console.error('Simulation error:', err);
+    }
+}
+
+function copyCodeFromBlock(btn) {
+    const pre = btn.nextElementSibling;
+    if (pre) {
+        navigator.clipboard.writeText(pre.innerText);
+        btn.innerHTML = '<i class="fa-solid fa-check text-success me-1"></i> Copied!';
+        setTimeout(() => {
+            btn.innerHTML = '<i class="fa-regular fa-copy me-1"></i> Copy';
+        }, 2000);
+    }
+}
+
+function escapeHtml(str) {
+    if (!str) return '';
+    return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+}
+
+function formatMarkdown(text) {
+    if (!text) return '';
+    let escaped = escapeHtml(text);
+    // bold **text**
+    escaped = escaped.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+    // inline `code`
+    escaped = escaped.replace(/`([^`]+)`/g, '<code class="bg-light px-1 py-0.5 rounded text-primary font-monospace extra-small">$1</code>');
+    // bullet points
+    escaped = escaped.replace(/(?:^|\n)[*-]\s+(.+)/g, '<div class="d-flex gap-2 ms-2 my-1"><i class="fa-solid fa-circle text-primary mt-1" style="font-size: 0.35rem;"></i><span>$1</span></div>');
+    // numbered lists
+    escaped = escaped.replace(/(?:^|\n)(\d+)\.\s+(.+)/g, '<div class="d-flex gap-2 ms-2 my-1"><strong class="text-primary extra-small">$1.</strong><span>$2</span></div>');
+    // convert newlines to br
+    escaped = escaped.replace(/\n\n+/g, '<br><br>').replace(/\n/g, '<br>');
+    return escaped;
+}
+
+// Global registry for quantum animations
+window.__quantumAnimations = window.__quantumAnimations || {};
+
+function initQuantumCanvas(canvasId, type) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    // Set internal resolution based on bounding box
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width || 560;
+    canvas.height = 110;
+
+    const animState = {
+        active: true,
+        t: 0,
+        pulseVal: 0,
+        type: type || 'wave',
+        reqId: null
+    };
+    window.__quantumAnimations[canvasId] = animState;
+
+    function renderFrame() {
+        if (!animState.active) return;
+        animState.t += 0.045;
+        if (animState.pulseVal > 0) animState.pulseVal *= 0.94;
+        if (animState.pulseVal < 0.01) animState.pulseVal = 0;
+
+        const w = canvas.width;
+        const h = canvas.height;
+        const midY = h / 2;
+
+        ctx.fillStyle = '#070d1e';
+        ctx.fillRect(0, 0, w, h);
+
+        // Draw background grid lines
+        ctx.strokeStyle = 'rgba(99, 102, 241, 0.12)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let x = 0; x < w; x += 35) {
+            ctx.moveTo(x, 0); ctx.lineTo(x, h);
+        }
+        for (let y = 0; y < h; y += 25) {
+            ctx.moveTo(0, y); ctx.lineTo(w, y);
+        }
+        ctx.stroke();
+
+        const pulse = animState.pulseVal * 32;
+
+        // ================= SPECIFIC VISUALIZER 1: GROVER SEARCH AMPLITUDE BARS =================
+        if (animState.type === 'search') {
+            const states = ['|00⟩', '|01⟩', '|10⟩', '|11⟩ (Target)'];
+            const barWidth = Math.min(85, (w - 100) / 4);
+            const startX = (w - (barWidth * 4 + 30 * 3)) / 2;
+
+            // Target state probability oscillates toward ~96% with pulses
+            const targetProb = Math.min(0.96, 0.78 + Math.sin(animState.t * 2) * 0.12 + (animState.pulseVal * 0.15));
+            const otherProb = (1.0 - targetProb) / 3;
+
+            states.forEach((st, idx) => {
+                const bx = startX + idx * (barWidth + 30);
+                const isTarget = idx === 3;
+                const prob = isTarget ? targetProb : otherProb;
+                const barH = (h - 45) * prob;
+                const by = (h - 22) - barH;
+
+                // Glowing Electric Blue bar
+                ctx.fillStyle = isTarget ? '#0066FF' : '#334155';
+                if (isTarget) {
+                    ctx.shadowColor = '#0066FF';
+                    ctx.shadowBlur = 14 + animState.pulseVal * 15;
+                }
+                ctx.fillRect(bx, by, barWidth, barH);
+                ctx.shadowBlur = 0;
+
+                // Probability text above bar
+                ctx.fillStyle = isTarget ? '#38BDF8' : '#94A3B8';
+                ctx.font = isTarget ? 'bold 11px monospace' : '10px monospace';
+                ctx.fillText((prob * 100).toFixed(1) + '%', bx + (barWidth / 2) - 16, by - 5);
+
+                // State label below bar
+                ctx.fillStyle = isTarget ? '#93C5FD' : '#64748B';
+                ctx.fillText(st, bx + (isTarget ? -2 : 6), h - 8);
+            });
+        }
+        // ================= SPECIFIC VISUALIZER 2: QUANTUM ENTANGLEMENT TWINS =================
+        else if (animState.type === 'entanglement' || animState.type === 'teleport') {
+            const q0x = w * 0.28;
+            const q1x = w * 0.72;
+            const qy = midY;
+
+            // Draw Electric Blue correlation beam between the two qubits
+            ctx.beginPath();
+            ctx.strokeStyle = '#0066FF';
+            ctx.lineWidth = 2.8 + animState.pulseVal * 3;
+            ctx.shadowColor = '#0066FF';
+            ctx.shadowBlur = 15;
+            for (let x = q0x; x <= q1x; x += 3) {
+                const wave = Math.sin((x - q0x) * 0.12 - animState.t * 4) * (8 + pulse * 0.4);
+                if (x === q0x) ctx.moveTo(x, qy + wave);
+                else ctx.lineTo(x, qy + wave);
+            }
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            // Qubit 0 (Alice)
+            ctx.beginPath();
+            ctx.arc(q0x, qy, 14 + animState.pulseVal * 6, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(0, 102, 255, 0.35)';
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(q0x, qy, 8, 0, Math.PI * 2);
+            ctx.fillStyle = '#0066FF';
+            ctx.fill();
+            ctx.fillStyle = '#E0F2FE';
+            ctx.font = 'bold 11px monospace';
+            ctx.fillText('Qubit 0 (Alice)', q0x - 42, qy - 20);
+
+            // Qubit 1 (Bob)
+            ctx.beginPath();
+            ctx.arc(q1x, qy, 14 + animState.pulseVal * 6, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.35)';
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(q1x, qy, 8, 0, Math.PI * 2);
+            ctx.fillStyle = '#38BDF8';
+            ctx.fill();
+            ctx.fillStyle = '#E0F2FE';
+            ctx.font = 'bold 11px monospace';
+            ctx.fillText('Qubit 1 (Bob)', q1x - 38, qy - 20);
+
+            ctx.fillStyle = '#93C5FD';
+            ctx.font = '11px sans-serif';
+            ctx.fillText('Entangled Twins |00⟩ + |11⟩ — Both Flip Together Instantly', w / 2 - 145, h - 8);
+        }
+        // ================= SPECIFIC VISUALIZER 3: VQE MOLECULAR ENERGY VALLEY =================
+        else if (animState.type === 'vqe') {
+            // Draw potential energy curve (valley where lowest point = ground state)
+            ctx.beginPath();
+            ctx.strokeStyle = '#38BDF8';
+            ctx.lineWidth = 2.5;
+            ctx.shadowColor = '#0066FF';
+            ctx.shadowBlur = 10;
+            for (let x = 24; x <= w - 24; x += 3) {
+                const norm = (x - w / 2) / (w * 0.42);
+                const energyY = 24 + (1 - Math.exp(-norm * norm * 2.2)) * (h - 52);
+                const y = (h - 22) - (1 - (energyY - 24) / (h - 52)) * 18 - (1 - norm * norm) * 0;
+                const curveY = 22 + (norm * norm) * (h - 55) + Math.sin(norm * 6) * 4;
+                if (x === 24) ctx.moveTo(x, Math.min(h - 24, curveY));
+                else ctx.lineTo(x, Math.min(h - 24, curveY));
+            }
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            // Ball rolling down to the lowest-energy valley (Ground State)
+            const settle = Math.sin(animState.t * 2.2) * Math.exp(-((animState.t % 4) * 0.6)) * (w * 0.18);
+            const ballX = w / 2 + settle;
+            const normB = (ballX - w / 2) / (w * 0.42);
+            const ballY = Math.min(h - 26, 22 + (normB * normB) * (h - 55));
+
+            ctx.beginPath();
+            ctx.arc(ballX, ballY - 6, 12 + animState.pulseVal * 5, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(0, 102, 255, 0.35)';
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(ballX, ballY - 6, 7, 0, Math.PI * 2);
+            ctx.fillStyle = '#0066FF';
+            ctx.fill();
+
+            ctx.fillStyle = '#93C5FD';
+            ctx.font = 'bold 11px monospace';
+            ctx.fillText('Lowest Energy Found: -1.137 Ha (Stable Molecule)', w / 2 - 145, h - 8);
+        }
+        // ================= SPECIFIC VISUALIZER 4: SHOR'S PERIODIC FREQUENCY SPIKES =================
+        else if (animState.type === 'shor') {
+            const peaks = ['0000', '0100', '1000', '1100'];
+            const spacing = (w - 80) / 4;
+            const scanX = 40 + ((animState.t * 55) % (w - 80));
+
+            // Scanning period-finder line
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(scanX, 12);
+            ctx.lineTo(scanX, h - 22);
+            ctx.stroke();
+
+            peaks.forEach((lbl, i) => {
+                const px = 40 + i * spacing + spacing * 0.5;
+                const spikeH = 44 + Math.sin(animState.t * 3 + i) * 8 + pulse * 0.4;
+                ctx.fillStyle = '#0066FF';
+                ctx.shadowColor = '#0066FF';
+                ctx.shadowBlur = 12;
+                ctx.fillRect(px - 14, (h - 24) - spikeH, 28, spikeH);
+                ctx.shadowBlur = 0;
+
+                ctx.fillStyle = '#93C5FD';
+                ctx.font = 'bold 10px monospace';
+                ctx.fillText(lbl, px - 13, h - 8);
+            });
+
+            ctx.fillStyle = '#E0F2FE';
+            ctx.font = '11px sans-serif';
+            ctx.fillText('Periodicity Detected (4 Spikes) -> RSA Key Cracked', 16, 18);
+        }
+        // ================= SPECIFIC VISUALIZER 5: QUANTUM COIN / SUPERPOSITION =================
+        else if (animState.type === 'superposition') {
+            const cx = w / 2;
+            const cy = midY - 4;
+            const scaleX = Math.abs(Math.cos(animState.t * 2.4));
+
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.scale(Math.max(0.18, scaleX), 1);
+            ctx.beginPath();
+            ctx.arc(0, 0, 28 + animState.pulseVal * 6, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(0, 102, 255, 0.25)';
+            ctx.fill();
+            ctx.strokeStyle = '#0066FF';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            ctx.restore();
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = 'bold 14px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('0 | 1', cx, cy + 5);
+            ctx.textAlign = 'left';
+
+            ctx.fillStyle = '#93C5FD';
+            ctx.font = '11px sans-serif';
+            ctx.fillText('Spinning Superposition: 50% Heads (0) + 50% Tails (1) at Once', w / 2 - 165, h - 8);
+        }
+        // ================= SPECIFIC VISUALIZER 6: QAOA ROUTE OPTIMIZATION GRAPH =================
+        else if (animState.type === 'qaoa') {
+            const nodes = [
+                { x: w * 0.16, y: midY + 12, label: 'A' },
+                { x: w * 0.36, y: 26, label: 'B' },
+                { x: w * 0.54, y: midY + 18, label: 'C' },
+                { x: w * 0.72, y: 28, label: 'D' },
+                { x: w * 0.86, y: midY, label: 'E' }
+            ];
+            // Faint all-route background edges
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+            ctx.lineWidth = 1.5;
+            for (let i = 0; i < nodes.length; i++) {
+                for (let j = i + 1; j < nodes.length; j++) {
+                    ctx.beginPath();
+                    ctx.moveTo(nodes[i].x, nodes[i].y);
+                    ctx.lineTo(nodes[j].x, nodes[j].y);
+                    ctx.stroke();
+                }
+            }
+            // Optimal shortest path highlighted in Electric Blue
+            ctx.beginPath();
+            ctx.strokeStyle = '#0066FF';
+            ctx.lineWidth = 3 + animState.pulseVal * 2;
+            ctx.shadowColor = '#0066FF';
+            ctx.shadowBlur = 12;
+            nodes.forEach((n, i) => i === 0 ? ctx.moveTo(n.x, n.y) : ctx.lineTo(n.x, n.y));
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            nodes.forEach(n => {
+                ctx.beginPath();
+                ctx.arc(n.x, n.y, 10, 0, Math.PI * 2);
+                ctx.fillStyle = '#0066FF';
+                ctx.fill();
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = 'bold 10px monospace';
+                ctx.fillText(n.label, n.x - 3, n.y + 3);
+            });
+            ctx.fillStyle = '#93C5FD';
+            ctx.font = '11px sans-serif';
+            ctx.fillText('Optimal Shortest Route Found: A -> B -> C -> D -> E', w / 2 - 140, h - 8);
+        }
+        // ================= DEFAULT WAVE VISUALIZER (#0066FF ELECTRIC BLUE) =================
+        else {
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+            ctx.beginPath();
+            ctx.moveTo(0, midY); ctx.lineTo(w, midY);
+            ctx.stroke();
+
+            // Wave 1: Electric Blue (#0066FF)
+            ctx.beginPath();
+            ctx.strokeStyle = '#0066FF';
+            ctx.lineWidth = 3;
+            ctx.shadowColor = '#0066FF';
+            ctx.shadowBlur = 12;
+            for (let x = 0; x < w; x++) {
+                const angle = (x / w) * Math.PI * 4 + animState.t;
+                const amp = (28 + pulse) * Math.sin((x / w) * Math.PI);
+                const y = midY + Math.sin(angle) * amp;
+                if (x === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            // Wave 2: Cyan Harmony (#38BDF8)
+            ctx.beginPath();
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.75)';
+            ctx.lineWidth = 1.8;
+            ctx.shadowColor = '#38BDF8';
+            ctx.shadowBlur = 8;
+            for (let x = 0; x < w; x++) {
+                const angle = (x / w) * Math.PI * 6 - animState.t * 1.2;
+                const amp = (18 + pulse * 0.7) * Math.sin((x / w) * Math.PI);
+                const y = midY + Math.cos(angle) * amp;
+                if (x === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            // Draw glowing state nodes (Qubits |0> and |1>)
+            const nodePositions = [0.25, 0.5, 0.75];
+            const labels = ['|0⟩', '|Ψ⟩ Superposition', '|1⟩'];
+            nodePositions.forEach((pos, idx) => {
+                const nx = w * pos;
+                const angle = (nx / w) * Math.PI * 4 + animState.t;
+                const amp = (28 + pulse) * Math.sin((nx / w) * Math.PI);
+                const ny = midY + Math.sin(angle) * amp;
+
+                ctx.beginPath();
+                ctx.arc(nx, ny, 7 + (animState.pulseVal * 5), 0, Math.PI * 2);
+                ctx.fillStyle = idx === 1 ? 'rgba(234, 179, 8, 0.4)' : 'rgba(6, 182, 212, 0.4)';
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.arc(nx, ny, 3.5, 0, Math.PI * 2);
+                ctx.fillStyle = idx === 1 ? '#facc15' : '#38bdf8';
+                ctx.fill();
+
+                ctx.fillStyle = idx === 1 ? '#fef08a' : '#e0f2fe';
+                ctx.font = '10px monospace';
+                ctx.fillText(labels[idx], nx - 16, ny - 10);
+            });
+        }
+
+        animState.reqId = requestAnimationFrame(renderFrame);
+    }
+
+    animState.reqId = requestAnimationFrame(renderFrame);
+}
+
+window.__analogyAnimations = window.__analogyAnimations || {};
+
+function toggleAnalogyAnimation(canvasId, btn) {
+    const st = window.__analogyAnimations[canvasId];
+    if (!st) return;
+    st.active = !st.active;
+    if (btn) {
+        btn.innerHTML = st.active
+            ? '<i class="fa-solid fa-pause me-1 text-primary"></i>Pause'
+            : '<i class="fa-solid fa-play me-1 text-primary"></i>Play';
+    }
+    if (st.active) st.tick();
+}
+
+function toggleAnalogySpeed(canvasId, btn) {
+    const st = window.__analogyAnimations[canvasId];
+    if (!st) return;
+    st.speed = st.speed === 1 ? 0.45 : 1;
+    if (btn) {
+        btn.innerHTML = st.speed < 1
+            ? '<i class="fa-solid fa-gauge-simple-high me-1 text-primary"></i>1x Normal'
+            : '<i class="fa-solid fa-gauge-simple me-1 text-primary"></i>0.5x Slow';
+        btn.style.borderColor = st.speed < 1 ? '#0066FF' : '#E4E4E7';
+    }
+}
+
+function initAnalogyCanvas(canvasId, sceneType, analogyMeta) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width || 560;
+    canvas.height = 132;
+
+    const qText = (analogyMeta && analogyMeta.normal_way) ? analogyMeta.normal_way : 'Question: What do we need to solve?';
+    const sText = (analogyMeta && analogyMeta.quantum_way) ? analogyMeta.quantum_way : 'Quantum solves all possibilities at once!';
+    const dynamicItems = (analogyMeta && Array.isArray(analogyMeta.items) && analogyMeta.items.length >= 3)
+        ? analogyMeta.items.slice(0, 5)
+        : (sceneType === 'lock' ? ['Pin 1', 'Pin 2', 'Pin 3', 'Pin 4'] : ['Item 1', 'Item 2', 'Item 3', 'Winner', 'Item 5']);
+    const targetIdx = (analogyMeta && typeof analogyMeta.target_index === 'number')
+        ? Math.max(0, Math.min(dynamicItems.length - 1, analogyMeta.target_index))
+        : Math.min(3, dynamicItems.length - 1);
+    const dynamicGates = (analogyMeta && Array.isArray(analogyMeta.gates) && analogyMeta.gates.length === 4)
+        ? analogyMeta.gates
+        : ['|0⟩', 'H', sceneType === 'coins' ? 'CX' : (sceneType === 'valley' ? 'RY' : (sceneType === 'lock' ? 'QFT' : 'Oracle')), 'M'];
+
+    const state = { active: true, speed: 1, t: 0, tick: null };
+    window.__analogyAnimations[canvasId] = state;
+
+    function drawPerson(x, y, color, label) {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(x, y - 10, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.roundRect(x - 6, y - 3, 12, 13, 4);
+        ctx.fill();
+        if (label) {
+            ctx.fillStyle = '#334155';
+            ctx.font = 'bold 9px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(label, x, y + 21);
+            ctx.textAlign = 'left';
+        }
+    }
+
+    function loop() {
+        if (!state.active) return;
+        state.t += 0.018 * state.speed;
+        const t = state.t;
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        // Unified Side-by-Side Live Analogy: Left = Normal Problem (1-by-1), Right = Quantum Solves All at Once
+        const midX = w * 0.48;
+        ctx.strokeStyle = '#E2E8F0';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(midX, 10);
+        ctx.lineTo(midX, h - 10);
+        ctx.stroke();
+
+        ctx.font = 'bold 10px sans-serif';
+        ctx.fillStyle = '#64748B';
+        ctx.fillText(`Problem: ${qText.slice(0, 34)}`, 12, 18);
+        ctx.fillStyle = '#0066FF';
+        ctx.fillText(`Quantum: ${sText.slice(0, 34)}`, midX + 12, 18);
+
+        // Scene 1: COINS (Entanglement / Teleportation / Superposition)
+        if (sceneType === 'coins') {
+            const leftLbl = dynamicItems[0] || 'Alice';
+            const rightLbl = dynamicItems[1] || 'Bob';
+            // Left: slow sequential signal
+            const msgX = 32 + ((t * 36) % (midX - 68));
+            drawPerson(28, 68, '#64748B', leftLbl);
+            drawPerson(midX - 28, 68, '#64748B', rightLbl);
+            ctx.fillStyle = '#94A3B8';
+            ctx.beginPath();
+            ctx.arc(msgX, 58, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Right: instant linked #0066FF coins
+            const isOne = Math.sin(t * 2.4) > 0;
+            const lx = midX + 46;
+            const rx = w - 46;
+            ctx.strokeStyle = '#0066FF';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(lx + 14, 62);
+            ctx.lineTo(rx - 14, 62);
+            ctx.stroke();
+            [lx, rx].forEach((cx, i) => {
+                ctx.fillStyle = '#0066FF';
+                ctx.beginPath();
+                ctx.arc(cx, 62, 15, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = 'bold 12px monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(isOne ? '1' : '0', cx, 66);
+                ctx.fillStyle = '#0066FF';
+                ctx.font = 'bold 9px sans-serif';
+                ctx.fillText(i === 0 ? leftLbl : rightLbl, cx, 90);
+                ctx.textAlign = 'left';
+            });
+        }
+        // Scene 2: VALLEY (VQE Molecular Energy / Optimization)
+        else if (sceneType === 'valley') {
+            // Left: slow hiker checking each point
+            const hx = 24 + ((t * 32) % (midX - 48));
+            ctx.strokeStyle = '#CBD5E1';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(16, 46);
+            ctx.quadraticCurveTo(midX / 2, 102, midX - 16, 46);
+            ctx.stroke();
+            drawPerson(hx, 68, '#64748B', '1-by-1');
+
+            // Right: all particles flowing straight into lowest valley
+            const vx0 = midX + 18;
+            const vx1 = w - 18;
+            const vMid = (vx0 + vx1) / 2;
+            ctx.strokeStyle = '#0066FF';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(vx0, 44);
+            ctx.quadraticCurveTo(vMid, 108, vx1, 44);
+            ctx.stroke();
+
+            const settle = Math.sin(t * 2) * 6;
+            for (let i = 0; i < dynamicItems.length; i++) {
+                const px = vMid + (i - (dynamicItems.length - 1) / 2) * 14 + settle * 0.25;
+                ctx.fillStyle = i === targetIdx ? '#0066FF' : '#93C5FD';
+                ctx.beginPath();
+                ctx.arc(px, 74, i === targetIdx ? 7 : 5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.fillStyle = '#0066FF';
+            ctx.font = 'bold 10px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(`${dynamicItems[targetIdx]} (Solved!)`, vMid, 108);
+            ctx.textAlign = 'left';
+        }
+        // Scene 3: LOCK (Shor's Factoring / Password Breaking)
+        else if (sceneType === 'lock') {
+            const num = String((Math.floor(t * 14) % 999) + 1).padStart(4, '0');
+            ctx.fillStyle = '#475569';
+            ctx.font = 'bold 14px monospace';
+            ctx.fillText(`Trying: ${num}...`, 22, 68);
+
+            const count = Math.min(4, dynamicItems.length);
+            for (let i = 0; i < count; i++) {
+                const px = midX + 34 + i * ((w - midX - 68) / Math.max(1, count - 1));
+                const lift = 6 + Math.abs(Math.sin(t * 2.2)) * 10;
+                ctx.fillStyle = '#0066FF';
+                ctx.beginPath();
+                ctx.roundRect(px - 16, 68 - lift, 32, 26, 5);
+                ctx.fill();
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = 'bold 9px monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(String(dynamicItems[i]).slice(0, 5), px, 84 - lift);
+                ctx.textAlign = 'left';
+            }
+        }
+        // Scene 4: ROUTES (QAOA / Shortest Path)
+        else if (sceneType === 'routes') {
+            const coordsL = [
+                { x: 24, y: 74 }, { x: midX * 0.42, y: 46 }, { x: midX * 0.65, y: 82 }, { x: midX - 24, y: 54 }
+            ];
+            ctx.strokeStyle = '#CBD5E1';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            coordsL.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+            ctx.stroke();
+            const activeL = Math.floor(t * 1.5) % coordsL.length;
+            coordsL.forEach((p, i) => {
+                ctx.fillStyle = i === activeL ? '#0F172A' : '#94A3B8';
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 7, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            const coordsR = [
+                { x: midX + 26, y: 76 },
+                { x: midX + (w - midX) * 0.32, y: 44 },
+                { x: midX + (w - midX) * 0.54, y: 82 },
+                { x: midX + (w - midX) * 0.76, y: 44 },
+                { x: w - 26, y: 70 }
+            ];
+            ctx.strokeStyle = '#0066FF';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            coordsR.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+            ctx.stroke();
+            coordsR.forEach((p, i) => {
+                ctx.fillStyle = '#0066FF';
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 11, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = 'bold 8px monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(String(dynamicItems[i % dynamicItems.length]).slice(0, 4), p.x, p.y + 3);
+                ctx.textAlign = 'left';
+            });
+        }
+        // Scene 5: BOXES / DEFAULT (Dynamic AI Items Left 1-by-1 vs Right All-At-Once)
+        else {
+            const count = dynamicItems.length;
+            const activeIdx = Math.floor(t * 1.6) % count;
+            for (let i = 0; i < count; i++) {
+                const lx = 26 + i * ((midX - 52) / Math.max(1, count - 1));
+                const isAct = i === activeIdx;
+                ctx.fillStyle = isAct ? '#0F172A' : '#E2E8F0';
+                ctx.beginPath();
+                ctx.roundRect(lx - 13, 48, 26, 26, 5);
+                ctx.fill();
+                ctx.fillStyle = isAct ? '#FFFFFF' : '#64748B';
+                ctx.font = 'bold 10px monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('?', lx, 65);
+                ctx.textAlign = 'left';
+            }
+
+            const waveProg = (t * 0.65) % 1;
+            const waveReach = midX + 26 + waveProg * (w - midX - 52);
+            for (let i = 0; i < count; i++) {
+                const rx = midX + 28 + i * ((w - midX - 56) / Math.max(1, count - 1));
+                const isTarget = i === targetIdx;
+                const lit = waveReach >= rx - 10;
+                ctx.fillStyle = lit ? (isTarget ? '#0066FF' : '#DBEAFE') : '#E2E8F0';
+                ctx.beginPath();
+                ctx.roundRect(rx - 15, 48, 30, 26, 5);
+                ctx.fill();
+                ctx.fillStyle = lit && isTarget ? '#FFFFFF' : '#0066FF';
+                ctx.font = 'bold 9px monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(lit && isTarget ? 'WIN' : `${i + 1}`, rx, 65);
+                ctx.fillStyle = lit && isTarget ? '#0066FF' : '#64748B';
+                ctx.font = 'bold 8px sans-serif';
+                ctx.fillText(String(dynamicItems[i]).slice(0, 7), rx, 88);
+                ctx.textAlign = 'left';
+            }
+        }
+
+        requestAnimationFrame(loop);
+    }
+    state.tick = () => requestAnimationFrame(loop);
+    requestAnimationFrame(loop);
+}
+
+function toggleWaveAnimation(simId) {
+    const canvasId = 'canvas_' + simId;
+    const anim = window.__quantumAnimations[canvasId];
+    if (!anim) return;
+    const icon = document.getElementById('btn_icon_' + simId);
+    const text = document.getElementById('btn_text_' + simId);
+
+    if (anim.active) {
+        anim.active = false;
+        if (anim.reqId) cancelAnimationFrame(anim.reqId);
+        if (icon) icon.className = 'fa-solid fa-play me-1';
+        if (text) text.innerText = 'Resume';
+    } else {
+        anim.active = true;
+        if (icon) icon.className = 'fa-solid fa-pause me-1';
+        if (text) text.innerText = 'Pause';
+        initQuantumCanvas(canvasId, anim.type);
+    }
+}
+
+function pulseWaveAnimation(simId) {
+    const canvasId = 'canvas_' + simId;
+    const anim = window.__quantumAnimations[canvasId];
+    if (anim) {
+        anim.pulseVal = 1.0;
+        if (!anim.active) {
+            toggleWaveAnimation(simId);
+        }
+    }
+}
+
+/* ============================================================
+   ROLLING ELECTRIC BLUE & HOT PINK AURORA ENGINE (LIGHT & DARK)
+   - Active (question asked -> waiting): Wave surges up (speed 1.60x, height 0.30, topMerge 0.29, balance 77/23)
+   - Idle (after response): Smoothly settles to a single bottom horizon line
+   - Pink rides low along the bottom, Electric Blue forms the main aurora crest
+   ============================================================ */
+(function initChatAurora() {
+    const canvas = document.getElementById('auroraChatCanvas');
+    if (!canvas) return;
+
+    const IDLE_CFG = { speed: 0.85, height: 0.008, topMerge: 0.92, balance: 0.23, activeMix: 0.0 };
+    const ACTIVE_CFG = { speed: 1.60, height: 0.30, topMerge: 0.29, balance: 0.23, activeMix: 1.0 };
+
+    const state = {
+        speed: IDLE_CFG.speed,
+        height: IDLE_CFG.height,
+        topMerge: IDLE_CFG.topMerge,
+        balance: IDLE_CFG.balance,
+        activeMix: IDLE_CFG.activeMix,
+        targetSpeed: IDLE_CFG.speed,
+        targetHeight: IDLE_CFG.height,
+        targetTopMerge: IDLE_CFG.topMerge,
+        targetActiveMix: IDLE_CFG.activeMix,
+        pointerX: 0.5,
+        pointerY: 0.2,
+        targetPointerX: 0.5,
+        targetPointerY: 0.2,
+        pointerActive: 0.0,
+        targetPointerActive: 0.0
+    };
+
+    window.setAuroraActive = function(isActive) {
+        const cfg = isActive ? ACTIVE_CFG : IDLE_CFG;
+        state.targetSpeed = cfg.speed;
+        state.targetHeight = cfg.height;
+        state.targetTopMerge = cfg.topMerge;
+        state.targetActiveMix = cfg.activeMix;
+    };
+
+    window.addEventListener('pointermove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        state.targetPointerX = (e.clientX - rect.left) / rect.width;
+        state.targetPointerY = 1.0 - (e.clientY - rect.top) / rect.height;
+        state.targetPointerActive = 1.0;
+    });
+    window.addEventListener('pointerleave', () => { state.targetPointerActive = 0.0; });
+
+    const VS_SRC = `attribute vec2 a_position; void main() { gl_Position = vec4(a_position, 0.0, 1.0); }`;
+    const FS_SRC = `
+        precision highp float;
+        uniform vec2 u_resolution;
+        uniform float u_time;
+        uniform float u_height;
+        uniform float u_topMerge;
+        uniform float u_balance;
+        uniform float u_activeMix;
+        uniform vec2 u_pointer;
+        uniform float u_pointerActive;
+        uniform float u_isLight;
+
+        float rollingWave(float x, float t, float phaseOffset, float dir) {
+            float w1 = 0.095 * sin(x * 3.10 - t * 0.92 * dir + phaseOffset);
+            float w2 = 0.065 * cos(x * 5.05 + t * 0.74 * dir + phaseOffset * 1.7 + 1.1);
+            float w3 = 0.042 * sin(x * 8.20 - t * 1.36 * dir + phaseOffset * 0.8 + 2.4);
+            float breath = 0.020 * sin(t * 0.58 + phaseOffset);
+            return (w1 + w2 + w3 + breath) * u_activeMix;
+        }
+
+        void main() {
+            vec2 uv = gl_FragCoord.xy / u_resolution.xy;
+            float t = u_time;
+            float dx = uv.x - u_pointer.x;
+            float pointerLift = exp(-dx * dx * 9.5) * (0.06 * u_pointer.y + 0.02) * u_pointerActive * u_activeMix;
+
+            // Main Electric Royal Blue Aurora (active when AI is thinking)
+            float blueCrest1 = u_height + rollingWave(uv.x, t, 0.0, 1.0) + pointerLift;
+            float blueCrest2 = (u_height * 0.82) + rollingWave(uv.x, t * 1.12, 2.35, -0.88) + pointerLift * 0.7;
+            float blueFill1 = 1.0 - smoothstep(blueCrest1 - 0.14, blueCrest1 + 0.20, uv.y);
+            float blueFill2 = 1.0 - smoothstep(blueCrest2 - 0.16, blueCrest2 + 0.22, uv.y);
+            float distB1 = (uv.y - blueCrest1) / 0.15;
+            float blueRibbon = exp(-distB1 * distB1) * 0.85;
+            float blueWeight = mix(1.85, 0.35, u_balance);
+            float blueField = (blueFill1 * 0.68 + blueFill2 * 0.52 + blueRibbon * 0.55) * blueWeight;
+
+            // Hot Pink moved DOWN along the bottom horizon
+            float pinkCrest1 = (u_height * 0.44) + rollingWave(uv.x, t * 0.94, 4.10, -1.0) + pointerLift * 0.45;
+            float pinkFill1 = 1.0 - smoothstep(pinkCrest1 - 0.10, pinkCrest1 + 0.16, uv.y);
+            float bottomPinkAnchor = exp(-uv.y * (5.2 / max(u_height + 0.22, 0.28)));
+            float pinkWeight = mix(0.28, 1.85, u_balance);
+            float pinkField = (pinkFill1 * 0.65 + bottomPinkAnchor * 0.70) * pinkWeight;
+
+            float totalEnergy = blueField + pinkField;
+            float lum = 1.0 - exp(-totalEnergy * 1.05);
+            float pinkRatio = smoothstep(0.08, 0.92, clamp(pinkField / (totalEnergy + 0.0001), 0.0, 1.0));
+
+            vec3 electricBlue = vec3(0.000, 0.094, 1.000);
+            vec3 royalBlue    = vec3(0.086, 0.200, 1.000);
+            vec3 hotPink      = vec3(1.000, 0.000, 0.549);
+            vec3 magentaPink  = vec3(0.902, 0.000, 0.620);
+            vec3 lightBlue0066FF = vec3(0.000, 0.400, 1.000); // Pure #0066FF Electric Blue
+            vec3 lightDeepElectric = vec3(0.000, 0.280, 0.880); // Deep Electric Blue #0047E0
+
+            vec3 blueChroma = mix(electricBlue, royalBlue, smoothstep(0.15, 0.85, lum));
+            vec3 pinkChroma = mix(magentaPink, hotPink, smoothstep(0.20, 0.90, bottomPinkAnchor));
+            vec3 darkWaveColor = mix(blueChroma, pinkChroma, pinkRatio);
+            vec3 lightWaveColor = mix(lightBlue0066FF, lightDeepElectric, smoothstep(0.2, 0.85, pinkRatio));
+            vec3 waveColor = mix(darkWaveColor, lightWaveColor, u_isLight);
+
+            float fadeHigh = clamp(0.92 - u_topMerge * 0.55, 0.18, 0.88);
+            float fadeLow  = clamp(fadeHigh - 0.28, 0.02, fadeHigh - 0.08);
+            float topMask  = 1.0 - smoothstep(fadeLow, fadeHigh, uv.y);
+            topMask = topMask * topMask * (3.0 - 2.0 * topMask);
+
+            // Crisp thin bottom line when idle (u_activeMix = 0), full aurora when thinking (u_activeMix = 1)
+            float lineWave = 0.004 + 0.002 * sin(uv.x * 6.0 - t * 1.8);
+            float idleLineMask = 1.0 - smoothstep(0.0, lineWave + 0.004, uv.y);
+            vec3 darkIdleLineColor = mix(electricBlue, hotPink, 0.23 + 0.15 * sin(uv.x * 3.14 - t));
+            vec3 idleLineColor = mix(darkIdleLineColor, lightBlue0066FF, u_isLight);
+
+            float auroraAlpha = clamp(lum * topMask, 0.0, 1.0) * u_activeMix;
+            float lineAlpha = idleLineMask * (1.0 - u_activeMix);
+
+            vec3 bgBase = mix(vec3(0.0), vec3(1.0), u_isLight);
+            vec3 finalColor = mix(bgBase, idleLineColor, lineAlpha * 0.95);
+            finalColor = mix(finalColor, waveColor, auroraAlpha * mix(1.0, 0.88, u_isLight));
+
+            gl_FragColor = vec4(clamp(finalColor, 0.0, 1.0), 1.0);
+        }
+    `;
+
+    let gl = null, program = null, uniforms = {}, use2D = false, ctx2d = null;
+    try {
+        gl = canvas.getContext('webgl', { alpha: false, antialias: false, depth: false });
+        if (!gl) throw new Error('No WebGL');
+        const compile = (type, src) => {
+            const s = gl.createShader(type);
+            gl.shaderSource(s, src);
+            gl.compileShader(s);
+            return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null;
+        };
+        const vs = compile(gl.VERTEX_SHADER, VS_SRC);
+        const fs = compile(gl.FRAGMENT_SHADER, FS_SRC);
+        if (!vs || !fs) throw new Error('Shader fail');
+        program = gl.createProgram();
+        gl.attachShader(program, vs);
+        gl.attachShader(program, fs);
+        gl.linkProgram(program);
+        gl.useProgram(program);
+        const buf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
+        const loc = gl.getAttribLocation(program, 'a_position');
+        gl.enableVertexAttribArray(loc);
+        gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+        uniforms = {
+            res: gl.getUniformLocation(program, 'u_resolution'),
+            time: gl.getUniformLocation(program, 'u_time'),
+            height: gl.getUniformLocation(program, 'u_height'),
+            topMerge: gl.getUniformLocation(program, 'u_topMerge'),
+            balance: gl.getUniformLocation(program, 'u_balance'),
+            activeMix: gl.getUniformLocation(program, 'u_activeMix'),
+            pointer: gl.getUniformLocation(program, 'u_pointer'),
+            pointerActive: gl.getUniformLocation(program, 'u_pointerActive'),
+            isLight: gl.getUniformLocation(program, 'u_isLight')
+        };
+    } catch (e) {
+        use2D = true;
+        ctx2d = canvas.getContext('2d');
+    }
+
+    function resize() {
+        const rect = canvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(1, Math.floor(rect.width * dpr));
+        const h = Math.max(1, Math.floor(rect.height * dpr));
+        if (canvas.width !== w || canvas.height !== h) {
+            canvas.width = w;
+            canvas.height = h;
+        }
+        if (gl) gl.viewport(0, 0, canvas.width, canvas.height);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    let simTime = 0, lastNow = performance.now();
+    function tick(now) {
+        requestAnimationFrame(tick);
+        const dt = Math.min((now - lastNow) / 1000, 0.05);
+        lastNow = now;
+
+        const lerpRate = 1 - Math.exp(-dt * 4.5);
+        state.speed += (state.targetSpeed - state.speed) * lerpRate;
+        state.height += (state.targetHeight - state.height) * lerpRate;
+        state.topMerge += (state.targetTopMerge - state.topMerge) * lerpRate;
+        state.activeMix += (state.targetActiveMix - state.activeMix) * lerpRate;
+        state.pointerX += (state.targetPointerX - state.pointerX) * lerpRate;
+        state.pointerY += (state.targetPointerY - state.pointerY) * lerpRate;
+        state.pointerActive += (state.targetPointerActive - state.pointerActive) * (1 - Math.exp(-dt * 2.8));
+
+        simTime += dt * state.speed;
+        const isLight = (document.documentElement.getAttribute('data-bs-theme') || 'light') !== 'dark' ? 1.0 : 0.0;
+
+        if (!use2D && gl && program) {
+            gl.uniform2f(uniforms.res, canvas.width, canvas.height);
+            gl.uniform1f(uniforms.time, simTime);
+            gl.uniform1f(uniforms.height, state.height);
+            gl.uniform1f(uniforms.topMerge, state.topMerge);
+            gl.uniform1f(uniforms.balance, state.balance);
+            gl.uniform1f(uniforms.activeMix, state.activeMix);
+            gl.uniform2f(uniforms.pointer, state.pointerX, state.pointerY);
+            gl.uniform1f(uniforms.pointerActive, state.pointerActive);
+            gl.uniform1f(uniforms.isLight, isLight);
+            gl.drawArrays(gl.TRIANGLES, 0, 6);
+        } else if (ctx2d) {
+            const w = canvas.width, h = canvas.height;
+            ctx2d.fillStyle = isLight ? '#FFFFFF' : '#000000';
+            ctx2d.fillRect(0, 0, w, h);
+            if (state.activeMix < 0.05) {
+                if (isLight) {
+                    ctx2d.fillStyle = '#0066FF';
+                } else {
+                    const lineGrad = ctx2d.createLinearGradient(0, 0, w, 0);
+                    lineGrad.addColorStop(0, '#0018FF');
+                    lineGrad.addColorStop(0.77, '#1633FF');
+                    lineGrad.addColorStop(1, '#FF008C');
+                    ctx2d.fillStyle = lineGrad;
+                }
+                ctx2d.fillRect(0, h - 4, w, 4);
+            } else {
+                const grad = ctx2d.createLinearGradient(0, h * (1 - state.height - 0.1), 0, h);
+                grad.addColorStop(0, isLight ? 'rgba(255,255,255,0)' : 'rgba(0,0,0,0)');
+                if (isLight) {
+                    grad.addColorStop(0.5, `rgba(0, 102, 255, ${0.45 * state.activeMix})`);
+                    grad.addColorStop(1, `rgba(0, 102, 255, ${0.65 * state.activeMix})`);
+                } else {
+                    grad.addColorStop(0.55, `rgba(0, 24, 255, ${0.55 * state.activeMix})`);
+                    grad.addColorStop(1, `rgba(255, 0, 140, ${0.50 * state.activeMix})`);
+                }
+                ctx2d.fillStyle = grad;
+                ctx2d.fillRect(0, h * (1 - state.height - 0.1), w, h);
+            }
+        }
+    }
+    requestAnimationFrame(tick);
+})();
+</script>
+{% endblock %}

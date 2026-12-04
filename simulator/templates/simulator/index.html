@@ -1,0 +1,418 @@
+{% extends "users/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}QuantumAI - Cloud Simulator Lab & Statevector Engine{% endblock %}
+
+{% block dashboard_content %}
+    <!-- Include Chart.js Library -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        .btn-run {
+            background: var(--accent-primary);
+            color: #ffffff;
+            font-weight: 600;
+            border-radius: var(--radius-control);
+            padding: 0.7rem 1.4rem;
+            min-height: 44px;
+            border: 1px solid var(--accent-primary);
+            cursor: pointer;
+            transition: var(--transition-fast);
+            box-shadow: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-run:hover {
+            background: var(--accent-primary-hover);
+            border-color: var(--accent-primary-hover);
+            color: #ffffff;
+        }
+
+        .metric-res-card {
+            background: transparent;
+            border: none;
+            border-top: var(--border-subtle);
+            border-radius: 0;
+            padding: 0.85rem 0.5rem;
+            height: 100%;
+        }
+
+        .chart-container-wrapper {
+            position: relative;
+            height: 270px;
+            width: 100%;
+        }
+    </style>
+
+    <div class="container-fluid px-0">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+            <div class="d-flex align-items-center gap-3">
+                <img src="{% static 'images/workspace_circuit_studio.jpg' %}" alt="Quantum Circuit Simulator" class="rounded-3 border d-none d-sm-block" style="width: 56px; height: 56px; object-fit: cover; border-color: #E4E4E7 !important;">
+                <div>
+                    <h3 class="fw-bold mb-1" style="color: var(--text-primary); letter-spacing: -0.02em;">
+                        <i class="fa-solid fa-microchip me-2 text-primary"></i>Cloud Quantum Simulator &amp; Noise Lab
+                    </h3>
+                    <p class="text-secondary small mb-0">Execute statevector calculations and density matrix noise simulations across virtual hardware backends.</p>
+                </div>
+            </div>
+            <span class="studio-chip studio-chip-lime">AER Engine Ready</span>
+        </div>
+
+        <div class="row g-4">
+            <!-- Controls Card -->
+            <div class="col-lg-4">
+                <div class="studio-card h-100">
+                    <h5 class="fw-bold mb-3" style="color: var(--text-primary);"><i class="fa-solid fa-sliders me-2 text-primary"></i>Execution Parameters</h5>
+                    
+                    <form id="simForm">
+                        {% csrf_token %}
+                        <div id="loadedCircuitContainer" class="mb-3 d-none">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <label class="form-label text-primary small fw-semibold mb-0"><i class="fa-solid fa-code me-1"></i>Loaded Qiskit Circuit</label>
+                                <button type="button" class="btn btn-link btn-sm p-0 extra-small text-decoration-none text-secondary" onclick="toggleCircuitCode()">Toggle</button>
+                            </div>
+                            <pre id="circuitCodePreview" class="bg-dark text-light p-2 rounded-2 font-monospace extra-small mb-0" style="max-height: 140px; overflow-y: auto;"></pre>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label text-dark small fw-bold mb-1" for="algoSelect">1. What Do You Want to Test?</label>
+                            <select id="algoSelect" class="form-select studio-select" title="Select a real-world quantum algorithm preset" onchange="this.title = this.options[this.selectedIndex].text">
+                                <option value="grover" selected>Grover's Search — Finds Winner (~95% Peak)</option>
+                                <option value="vqe">VQE Molecule — Cancer Drug Energy (~78%)</option>
+                                <option value="shor">Shor's Factoring — 4-Peak Password Breaker</option>
+                                <option value="bell">Bell State — Telepathic Twins (50% / 50%)</option>
+                                <option value="ghz">3-Qubit GHZ — 3-Way Linked Qubits</option>
+                                <option value="coin">Hadamard — Quantum Coin Toss (50% / 50%)</option>
+                                <option value="custom">Build Your Own 2-Qubit Test (Interactive)</option>
+                            </select>
+                            <div class="extra-small text-secondary mt-1">Pick a real-world test, or build your own 2-qubit circuit below.</div>
+                        </div>
+
+                        <!-- Interactive 2-Qubit Gate Builder (shown when 'custom' is selected) -->
+                        <div id="customGateBuilder" class="pt-3 mt-2 mb-3 border-top d-none">
+                            <div class="small fw-semibold text-primary mb-2"><i class="fa-solid fa-sliders me-1"></i>Interactive 2-Qubit Builder</div>
+                            <div class="mb-2">
+                                <div class="extra-small text-dark fw-semibold mb-1">Qubit 1 (starts at 0):</div>
+                                <div class="btn-group w-100" role="group" id="q1GateGroup">
+                                    <button type="button" class="btn btn-sm btn-outline-primary q1-gate-btn" data-gate="I">Keep 0</button>
+                                    <button type="button" class="btn btn-sm btn-primary q1-gate-btn active" data-gate="H">H (50/50)</button>
+                                    <button type="button" class="btn btn-sm btn-outline-primary q1-gate-btn" data-gate="X">X (Flip 1)</button>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="extra-small text-dark fw-semibold mb-1">Qubit 2 (starts at 0):</div>
+                                <div class="btn-group w-100" role="group" id="q2GateGroup">
+                                    <button type="button" class="btn btn-sm btn-outline-primary q2-gate-btn" data-gate="I">Keep 0</button>
+                                    <button type="button" class="btn btn-sm btn-outline-primary q2-gate-btn" data-gate="H">H (50/50)</button>
+                                    <button type="button" class="btn btn-sm btn-outline-primary q2-gate-btn" data-gate="X">X (Flip 1)</button>
+                                    <button type="button" class="btn btn-sm btn-primary q2-gate-btn active" data-gate="CNOT">CNOT (Link)</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label text-dark small fw-bold mb-1" for="backendSelect">2. Target Backend (Which Machine Runs It)</label>
+                            <select id="backendSelect" class="form-select studio-select" title="Select target quantum processor or simulator">
+                                <option value="qasm_simulator">Fast Virtual Simulator (QASM)</option>
+                                <option value="statevector_simulator">Exact Math Simulator (Zero Jitter)</option>
+                                <option value="ibm_brisbane_virtual">IBM Brisbane (127-Qubit Cloud Chip)</option>
+                            </select>
+                            <div class="extra-small text-secondary mt-1">Compare fast software math vs. a real cloud IBM chip.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label text-dark small fw-bold mb-1" for="noiseSelect">3. Noise Model (Real-World Errors)</label>
+                            <select id="noiseSelect" class="form-select studio-select" title="Select hardware decoherence and readout noise profile">
+                                <option value="ideal">Ideal Lab (0% Errors)</option>
+                                <option value="thermal_relaxation">Real Hardware Noise (~8% Heat Errors)</option>
+                                <option value="high_noise">Warm Fridge / Broken Cooling (~32% Errors)</option>
+                            </select>
+                            <div class="extra-small text-secondary mt-1">See why quantum chips need <strong>-273°C</strong> cooling — turn on noise to watch errors appear!</div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label text-dark small fw-bold mb-1" for="shotsInput">4. Shots Count (How Many Repeats)</label>
+                            <input type="number" id="shotsInput" class="form-control studio-input mono-val" value="1024" min="128" max="8192">
+                            <div class="extra-small text-secondary mt-1">How many times to repeat the quantum experiment (e.g. 1024 tries).</div>
+                        </div>
+
+                        <button type="submit" class="btn-run magic-shimmer-btn w-100" id="runBtn"><i class="fa-solid fa-play"></i> Execute Simulation</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Visualization Bento Panel -->
+            <div class="col-lg-8">
+                <div class="studio-card magic-border-beam h-100">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                        <div>
+                            <h5 class="fw-bold mb-0" style="color: var(--text-primary);"><i class="fa-solid fa-chart-column me-2 text-primary"></i>Measurement Histogram &amp; Statevector</h5>
+                            <div class="extra-small text-secondary">Tallest bar = the answer the Quantum Computer picked most often!</div>
+                        </div>
+                        <span class="studio-chip studio-chip-lime" id="liveStatusBadge"><i class="fa-solid fa-circle-check me-1"></i>Simulation Ready</span>
+                    </div>
+
+                    <!-- Plain-English Result Takeaway -->
+                    <div id="resultExplainBox" aria-live="polite" class="py-2 px-3 mb-3 small fw-semibold mono-val" style="background: var(--accent-primary-soft); border-left: 3px solid var(--accent-primary); border-radius: 6px; color: var(--text-primary); transition: var(--transition-fast);">
+                        <i class="fa-solid fa-lightbulb text-primary me-2" aria-hidden="true"></i>
+                        <span id="resultExplainText">Running simulation...</span>
+                    </div>
+
+                    <!-- Chart Container (flattened, no nested bordered card) -->
+                    <div class="py-2 mb-3">
+                        <div class="chart-container-wrapper">
+                            <canvas id="histogramChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Bento Metrics Row -->
+                    <div class="row g-3 mb-4" id="metaRow">
+                        <div class="col-md-4">
+                            <div class="metric-res-card text-center">
+                                <small class="text-secondary d-block extra-small fw-semibold mb-1">Simulated Backend</small>
+                                <span class="fw-bold text-primary mono-val small" id="resBackend">qasm_simulator</span>
+                                <div class="extra-small text-muted mt-1">Machine running test</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="metric-res-card text-center">
+                                <small class="text-secondary d-block extra-small fw-semibold mb-1">Quantum Fidelity</small>
+                                <span class="fw-bold text-success mono-val fs-5" id="resFidelity">99.4%</span>
+                                <div class="extra-small text-muted mt-1">Accuracy (100% = no error)</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="metric-res-card text-center">
+                                <small class="text-secondary d-block extra-small fw-semibold mb-1">Execution Latency</small>
+                                <span class="fw-bold mono-val fs-5" style="color: var(--accent-primary);" id="resTime">18 ms</span>
+                                <div class="extra-small text-muted mt-1">Time taken to solve</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Statevector Table (flattened with hairline top divider) -->
+                    <div class="pt-3 mt-2 border-top">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
+                            <h6 class="fw-bold mb-0 small" style="color: var(--text-primary);"><i class="fa-solid fa-atom me-2 text-primary"></i>Quantum Statevector Amplitudes</h6>
+                            <span class="extra-small text-secondary">Exact probability (%) of each 0/1 outcome</span>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="studio-table">
+                                <thead>
+                                    <tr>
+                                        <th>Outcome (0/1)</th>
+                                        <th>Real (Re)</th>
+                                        <th>Imaginary (Im)</th>
+                                        <th>Chance (%)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="statevectorTableBody" class="mono-val">
+                                    <tr><td>|00&#10217;</td><td>0.129</td><td>0.000</td><td><span class="studio-chip">1.7%</span></td></tr>
+                                    <tr><td>|01&#10217;</td><td>0.129</td><td>0.000</td><td><span class="studio-chip">1.7%</span></td></tr>
+                                    <tr><td>|10&#10217;</td><td>0.129</td><td>0.000</td><td><span class="studio-chip">1.7%</span></td></tr>
+                                    <tr><td>|11&#10217;</td><td>0.975</td><td>0.000</td><td><span class="studio-chip studio-chip-lime">95.0%</span></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        window.toggleCircuitCode = function() {
+            const el = document.getElementById('circuitCodePreview');
+            if (el) el.classList.toggle('d-none');
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const simForm = document.getElementById('simForm');
+            const csrfTokenElement = document.querySelector('[name=csrfmiddlewaretoken]');
+            const csrfToken = csrfTokenElement ? csrfTokenElement.value : '';
+            let chart = null;
+            let q1Gate = 'H';
+            let q2Gate = 'CNOT';
+
+            // Auto-load circuit code from URL query parameter
+            const urlParams = new URLSearchParams(window.location.search);
+            let codeParam = urlParams.get('code');
+            if (codeParam) {
+                const container = document.getElementById('loadedCircuitContainer');
+                const preview = document.getElementById('circuitCodePreview');
+                if (container && preview) {
+                    container.classList.remove('d-none');
+                    preview.textContent = codeParam;
+                }
+            }
+
+            // Show/hide interactive 2-qubit gate builder
+            const algoSelect = document.getElementById('algoSelect');
+            const customBuilder = document.getElementById('customGateBuilder');
+            function syncCustomBuilderVisibility() {
+                if (!algoSelect || !customBuilder) return;
+                if (algoSelect.value === 'custom') {
+                    customBuilder.classList.remove('d-none');
+                } else {
+                    customBuilder.classList.add('d-none');
+                }
+            }
+
+            document.querySelectorAll('.q1-gate-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.q1-gate-btn').forEach(b => {
+                        b.classList.remove('btn-primary', 'active');
+                        b.classList.add('btn-outline-primary');
+                    });
+                    btn.classList.remove('btn-outline-primary');
+                    btn.classList.add('btn-primary', 'active');
+                    q1Gate = btn.dataset.gate;
+                    runSimulation();
+                });
+            });
+
+            document.querySelectorAll('.q2-gate-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.q2-gate-btn').forEach(b => {
+                        b.classList.remove('btn-primary', 'active');
+                        b.classList.add('btn-outline-primary');
+                    });
+                    btn.classList.remove('btn-outline-primary');
+                    btn.classList.add('btn-primary', 'active');
+                    q2Gate = btn.dataset.gate;
+                    runSimulation();
+                });
+            });
+
+            async function runSimulation() {
+                const algo = algoSelect ? algoSelect.value : 'grover';
+                const backend = document.getElementById('backendSelect').value;
+                const noise = document.getElementById('noiseSelect').value;
+                const shots = document.getElementById('shotsInput').value;
+                const runBtn = document.getElementById('runBtn');
+
+                syncCustomBuilderVisibility();
+
+                runBtn.disabled = true;
+                runBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-2"></i>Simulating...';
+
+                try {
+                    const res = await fetch('/simulator/api/run/', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': csrfToken
+                        },
+                        body: JSON.stringify({
+                            backend,
+                            noise_model: noise,
+                            shots,
+                            algo,
+                            q1_gate: q1Gate,
+                            q2_gate: q2Gate,
+                            circuit_code: codeParam || ''
+                        })
+                    });
+
+                    const data = await res.json();
+                    runBtn.disabled = false;
+                    runBtn.innerHTML = '<i class="fa-solid fa-play me-2"></i>Execute Simulation';
+
+                    if (res.ok) {
+                        renderHistogram(data);
+                    }
+                } catch (err) {
+                    runBtn.disabled = false;
+                    runBtn.innerHTML = '<i class="fa-solid fa-play me-2"></i>Execute Simulation';
+                    console.error('Simulation error:', err);
+                }
+            }
+
+            // Auto-run simulation immediately whenever any dropdown or shots changes
+            ['algoSelect', 'backendSelect', 'noiseSelect', 'shotsInput'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.addEventListener('change', () => {
+                    if (id === 'algoSelect') codeParam = '';
+                    runSimulation();
+                });
+            });
+
+            simForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                await runSimulation();
+                if (window.showToast) {
+                    showToast('Simulation Executed', 'Statevector & Measurement calculated successfully!', 'success');
+                }
+            });
+
+            function renderHistogram(data) {
+                document.getElementById('resBackend').innerText = data.backend;
+                document.getElementById('resFidelity').innerText = data.fidelity;
+                document.getElementById('resTime').innerText = data.execution_time_ms + ' ms';
+
+                const explainEl = document.getElementById('resultExplainText');
+                if (explainEl && data.summary) {
+                    explainEl.textContent = data.summary;
+                }
+
+                // Render Statevector Table
+                if (data.statevector) {
+                    const tbody = document.getElementById('statevectorTableBody');
+                    tbody.innerHTML = data.statevector.map(sv => `
+                        <tr>
+                            <td class="fw-bold">${sv.state}</td>
+                            <td>${sv.real}</td>
+                            <td>${sv.imag}</td>
+                            <td><span class="studio-chip ${sv.prob >= 0.5 ? 'studio-chip-lime' : (sv.prob > 0 ? 'studio-chip-blue' : '')}">${(sv.prob * 100).toFixed(1)}%</span></td>
+                        </tr>
+                    `).join('');
+                }
+
+                // Render Chart.js Histogram with highlighted winning bars
+                const labels = Object.keys(data.counts);
+                const values = Object.values(data.counts);
+                const maxVal = Math.max(...values, 1);
+                const barColors = values.map(v => v >= maxVal * 0.7 ? 'rgba(0, 102, 255, 0.85)' : 'rgba(148, 163, 184, 0.55)');
+                const barBorders = values.map(v => v >= maxVal * 0.7 ? '#0066FF' : '#94A3B8');
+
+                const canvas = document.getElementById('histogramChart');
+                if (!canvas) return;
+                const ctx = canvas.getContext('2d');
+                if (chart) chart.destroy();
+
+                chart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: `Shots Count (${data.shots})`,
+                            data: values,
+                            backgroundColor: barColors,
+                            borderColor: barBorders,
+                            borderWidth: 2,
+                            borderRadius: 10
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: { beginAtZero: true, grid: { color: '#e2e8f0' }, ticks: { color: '#64748b' } },
+                            x: { grid: { color: '#e2e8f0' }, ticks: { color: '#64748b' } }
+                        },
+                        plugins: {
+                            legend: { labels: { color: '#0f172a', font: { weight: '700' } } }
+                        }
+                    }
+                });
+            }
+
+            // Execute initial simulation on load
+            runSimulation();
+        });
+    </script>
+{% endblock %}

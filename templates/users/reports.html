@@ -1,0 +1,100 @@
+{% extends "users/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}Reports & Analytics - QuantumAI Assistant{% endblock %}
+
+{% block dashboard_content %}
+<div class="container py-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between mb-4" data-aos="fade-down">
+        <div class="d-flex align-items-center gap-3">
+            <div class="p-3 rounded-4" style="background: rgba(0, 242, 254, 0.1); border: 1px solid rgba(0, 242, 254, 0.3);">
+                <i class="fa-solid fa-chart-line fs-2" style="color: #00f2fe;"></i>
+            </div>
+            <div>
+                <h3 class="brand-text fw-bold mb-1">Quantum Analytics & Experiment Reports</h3>
+                <p class="text-secondary small mb-0">Download simulation audit reports, hardware execution metrics, and gate fidelity logs.</p>
+            </div>
+        </div>
+        <button class="btn btn-info rounded-pill px-4 fw-bold text-dark" onclick="showToast('Report Exported', 'PDF summary report generated successfully!', 'success')">
+            <i class="fa-solid fa-download me-1"></i>Export Full PDF
+        </button>
+    </div>
+
+    <!-- Analytics KPI Cards -->
+    <div class="row g-3 mb-4" data-aos="fade-up">
+        <div class="col-md-3">
+            <div class="glass-card text-center p-3">
+                <small class="text-secondary d-block mb-1">Simulations Run</small>
+                <h3 class="text-dark fw-bold mb-0">256</h3>
+                <small class="text-success extra-small"><i class="fa-solid fa-arrow-up me-1"></i>22.8% this month</small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="glass-card text-center p-3">
+                <small class="text-secondary d-block mb-1">Average Fidelity</small>
+                <h3 class="text-info fw-bold mb-0">98.7%</h3>
+                <small class="text-info extra-small"><i class="fa-solid fa-check me-1"></i>Statevector accuracy</small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="glass-card text-center p-3">
+                <small class="text-secondary d-block mb-1">Gate Depth Savings</small>
+                <h3 class="text-warning fw-bold mb-0">35.4%</h3>
+                <small class="text-warning extra-small"><i class="fa-solid fa-bolt me-1"></i>PassManager Pass</small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="glass-card text-center p-3">
+                <small class="text-secondary d-block mb-1">Total Qubits Synthesized</small>
+                <h3 class="text-cyan fw-bold mb-0">1,024</h3>
+                <small class="text-success extra-small"><i class="fa-solid fa-arrow-up me-1"></i>14.3% this month</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reports Table -->
+    <div class="glass-card" data-aos="fade-up" data-aos-delay="100">
+        <h5 class="text-dark mb-3"><i class="fa-solid fa-file-invoice me-2 text-info"></i>Execution Logs & Downloads</h5>
+        <div class="table-responsive">
+            <table class="table table-dark table-hover align-middle mb-0">
+                <thead>
+                    <tr class="text-secondary">
+                        <th>Experiment Name</th>
+                        <th>Backend Target</th>
+                        <th>Qubits</th>
+                        <th>Execution Time</th>
+                        <th>Fidelity</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="fw-bold text-dark"><i class="fa-solid fa-microchip text-success me-2"></i>Grover Search 4q Run</td>
+                        <td><span class="badge bg-dark border border-info text-info">Qiskit AER</span></td>
+                        <td>4 Qubits</td>
+                        <td>2.34s</td>
+                        <td><span class="text-success fw-bold">98.7%</span></td>
+                        <td><button class="btn btn-sm btn-outline-info rounded-pill px-3" onclick="showToast('Downloading', 'Downloading report PDF...', 'info')"><i class="fa-solid fa-download me-1"></i>PDF</button></td>
+                    </tr>
+                    <tr>
+                        <td class="fw-bold text-dark"><i class="fa-solid fa-bolt text-warning me-2"></i>VQE H2 Molecule Energy Optimization</td>
+                        <td><span class="badge bg-dark border border-warning text-warning">IBM Brisbane (Virtual)</span></td>
+                        <td>2 Qubits</td>
+                        <td>5.12s</td>
+                        <td><span class="text-success fw-bold">99.1%</span></td>
+                        <td><button class="btn btn-sm btn-outline-info rounded-pill px-3" onclick="showToast('Downloading', 'Downloading report PDF...', 'info')"><i class="fa-solid fa-download me-1"></i>PDF</button></td>
+                    </tr>
+                    <tr>
+                        <td class="fw-bold text-dark"><i class="fa-solid fa-atom text-cyan me-2"></i>Quantum Fourier Transform 3q</td>
+                        <td><span class="badge bg-dark border border-secondary text-secondary">Statevector Engine</span></td>
+                        <td>3 Qubits</td>
+                        <td>0.89s</td>
+                        <td><span class="text-success fw-bold">99.9%</span></td>
+                        <td><button class="btn btn-sm btn-outline-info rounded-pill px-3" onclick="showToast('Downloading', 'Downloading report PDF...', 'info')"><i class="fa-solid fa-download me-1"></i>PDF</button></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

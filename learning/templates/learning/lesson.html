@@ -1,0 +1,230 @@
+{% extends "users/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}{{ lesson.title }} - QuantumAI Assistant{% endblock %}
+
+{% block dashboard_content %}
+    <style>
+        .quiz-option {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 1.1rem 1.3rem;
+            margin-bottom: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #1e293b;
+        }
+
+        .quiz-option:hover {
+            border-color: #6366f1;
+            background: #eef2ff;
+            transform: translateX(4px);
+        }
+
+        .quiz-option.selected {
+            border-color: #4f46e5;
+            background: #e0e7ff;
+            font-weight: 600;
+        }
+
+        .formula-callout {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            border-left: 4px solid #00f2fe;
+            border-radius: 12px;
+            padding: 1.25rem 1.5rem;
+            color: #38bdf8;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            white-space: pre-wrap;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+        }
+
+        .code-playground {
+            background: #090d16;
+            border: 1px solid #1e293b;
+            border-radius: 14px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .takeaway-pill {
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 0.75rem 1rem;
+            margin-bottom: 0.5rem;
+            color: #334155;
+            font-size: 0.9rem;
+        }
+    </style>
+
+    <div class="container py-4">
+        <!-- Breadcrumb Header -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+            <div class="d-flex align-items-center gap-2">
+                <a href="/learning/" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+                    <i class="fa-solid fa-arrow-left me-1"></i> All Modules
+                </a>
+                <span class="badge {{ lesson.badge_class }} rounded-pill px-3 py-2 fw-bold">{{ lesson.level }}</span>
+                <span class="text-muted small"><i class="fa-regular fa-clock me-1"></i>{{ lesson.duration }}</span>
+            </div>
+            <div class="d-flex gap-2 mt-2 mt-sm-0">
+                <a href="/assistant/chat/" class="btn btn-outline-primary btn-sm rounded-pill px-3">
+                    <i class="fa-solid fa-brain me-1"></i> Ask AI Copilot
+                </a>
+            </div>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-lg-11">
+                <!-- Module Header Card -->
+                <div class="glass-card mb-4 p-4 p-md-5">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="p-3 rounded-4 bg-primary text-white shadow-sm">
+                            <i class="fa-solid fa-graduation-cap fs-2"></i>
+                        </div>
+                        <div>
+                            <h2 class="fw-bold text-dark mb-1">{{ lesson.title }}</h2>
+                            <p class="text-secondary mb-0">{{ lesson.description }}</p>
+                        </div>
+                    </div>
+
+                    <hr class="my-4 opacity-10">
+
+                    <!-- Mathematical Formulation -->
+                    <h5 class="fw-bold text-dark mb-2"><i class="fa-solid fa-square-root-variable text-primary me-2"></i>Mathematical Principle & Formula</h5>
+                    <div class="formula-callout mb-4 fs-6">{{ lesson.formula }}</div>
+
+                    <!-- Core Conceptual Theory -->
+                    <h5 class="fw-bold text-dark mb-2"><i class="fa-solid fa-book-open-reader text-indigo me-2"></i>Conceptual Deep-Dive</h5>
+                    <p class="lh-lg text-secondary mb-4" style="font-size: 1.05rem;">{{ lesson.theory }}</p>
+
+                    <!-- Key Takeaways -->
+                    <h6 class="fw-bold text-dark mb-3"><i class="fa-solid fa-lightbulb text-warning me-2"></i>Key Takeaways:</h6>
+                    <div class="mb-4">
+                        {% for pt in lesson.key_takeaways %}
+                        <div class="takeaway-pill d-flex align-items-center gap-2">
+                            <i class="fa-solid fa-circle-check text-success fs-6"></i>
+                            <span>{{ pt }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Qiskit 1.0 Code Lab -->
+                    <div class="d-flex justify-content-between align-items-center mb-2 mt-4">
+                        <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-code text-success me-2"></i>Qiskit v1.0 Implementation</h5>
+                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="copyLessonCode(this)">
+                            <i class="fa-regular fa-copy me-1"></i> Copy Code
+                        </button>
+                    </div>
+
+                    <div class="code-playground p-4 mb-3">
+                        <pre class="mb-0 text-info font-monospace small" id="qiskitLessonCode" style="white-space: pre-wrap;">{{ lesson.qiskit_code }}</pre>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2 mb-5">
+                        <a href="/simulator/?code={{ lesson.qiskit_code|urlencode }}" class="btn btn-success rounded-pill px-4 fw-bold shadow-sm">
+                            <i class="fa-solid fa-play me-1"></i> Run in Quantum Simulator &rarr;
+                        </a>
+                        <a href="/circuits/optimizer/?code={{ lesson.qiskit_code|urlencode }}" class="btn btn-outline-warning rounded-pill px-4 fw-bold">
+                            <i class="fa-solid fa-bolt me-1"></i> Transpile in PassManager &rarr;
+                        </a>
+                    </div>
+
+                    <!-- Interactive Checkpoint Quiz -->
+                    <div class="p-4 p-md-4 rounded-4 border bg-white shadow-sm mt-4">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-circle-question text-primary me-2"></i>Module Checkpoint Quiz</h5>
+                            <span class="badge bg-indigo-light text-primary rounded-pill px-3 py-1">Instant Assessment</span>
+                        </div>
+                        <p class="text-dark fw-semibold mb-3 fs-6">{{ lesson.quiz.question }}</p>
+
+                        <div id="quizOptionsContainer">
+                            {% for opt in lesson.quiz.options %}
+                            <div class="quiz-option" onclick="selectQuizOption(this, {{ forloop.counter0 }})">
+                                <span class="fw-bold me-2">{{ forloop.counter }}.</span> {{ opt }}
+                            </div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mt-4">
+                            <span class="text-muted extra-small">Select an option and verify your understanding.</span>
+                            <button type="button" class="btn btn-primary rounded-pill px-4 fw-bold" onclick="submitQuizAnswer()">
+                                <i class="fa-solid fa-check me-1"></i> Verify Answer
+                            </button>
+                        </div>
+                        <div id="quizFeedbackArea" class="mt-3"></div>
+                    </div>
+
+                    <!-- Bottom Curriculum Navigation -->
+                    <hr class="my-5 opacity-10">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                        {% if lesson.prev_slug %}
+                        <a href="{% url 'learning:lesson_detail' topic_slug=lesson.prev_slug %}" class="btn btn-outline-secondary rounded-pill px-4">
+                            &larr; Previous Module
+                        </a>
+                        {% else %}
+                        <div></div>
+                        {% endif %}
+
+                        <a href="/learning/" class="btn btn-light rounded-pill px-4 border text-dark fw-semibold">
+                            <i class="fa-solid fa-list me-1"></i> View All Modules
+                        </a>
+
+                        {% if lesson.next_slug %}
+                        <a href="{% url 'learning:lesson_detail' topic_slug=lesson.next_slug %}" class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm">
+                            Next: {{ lesson.next_title }} &rarr;
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedIndex = null;
+        const correctIndex = {{ lesson.quiz.correct }};
+        const explanationText = "{{ lesson.quiz.explanation|escapejs }}";
+
+        function selectQuizOption(el, index) {
+            document.querySelectorAll('.quiz-option').forEach(o => o.classList.remove('selected'));
+            el.classList.add('selected');
+            selectedIndex = index;
+        }
+
+        function submitQuizAnswer() {
+            const feedbackArea = document.getElementById('quizFeedbackArea');
+            if (selectedIndex === null) {
+                feedbackArea.innerHTML = '<div class="alert alert-warning py-2 small mb-0"><i class="fa-solid fa-circle-exclamation me-1"></i>Please select an option before submitting.</div>';
+                return;
+            }
+
+            if (selectedIndex === correctIndex) {
+                feedbackArea.innerHTML = `
+                    <div class="alert alert-success border-0 py-3 rounded-3 mb-0 shadow-sm">
+                        <div class="fw-bold mb-1"><i class="fa-solid fa-circle-check me-2"></i>Excellent! Correct Answer!</div>
+                        <div class="small">${explanationText}</div>
+                    </div>
+                `;
+                if (window.showToast) showToast('Quiz Passed!', 'Great job! Module concept mastered.', 'success');
+            } else {
+                feedbackArea.innerHTML = `
+                    <div class="alert alert-danger border-0 py-3 rounded-3 mb-0 shadow-sm">
+                        <div class="fw-bold mb-1"><i class="fa-solid fa-circle-xmark me-2"></i>Incorrect. Try again!</div>
+                        <div class="small">Review the theory above and select the best answer.</div>
+                    </div>
+                `;
+            }
+        }
+
+        function copyLessonCode(btn) {
+            const code = document.getElementById('qiskitLessonCode').innerText;
+            navigator.clipboard.writeText(code);
+            const orig = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-check text-success me-1"></i> Copied!';
+            setTimeout(() => { btn.innerHTML = orig; }, 2000);
+            if (window.showToast) showToast('Copied', 'Qiskit code copied to clipboard!', 'info');
+        }
+    </script>
+{% endblock %}

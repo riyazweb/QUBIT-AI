@@ -1,0 +1,239 @@
+{% extends "users/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}QuantumAI - Circuit Optimizer & Transpiler PassManager{% endblock %}
+
+{% block dashboard_content %}
+    <style>
+        .code-input {
+            background: var(--bg-code);
+            border: var(--border-subtle);
+            color: #38bdf8;
+            font-family: var(--font-mono);
+            border-radius: 18px;
+            padding: 1.15rem;
+            width: 100%;
+            min-height: 220px;
+            outline: none;
+            font-size: 0.85rem;
+        }
+
+        .code-input:focus {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 4px var(--accent-primary-soft);
+        }
+
+        .btn-optimize {
+            background: var(--accent-primary);
+            border: none;
+            color: #ffffff;
+            font-weight: 700;
+            padding: 0.8rem 2rem;
+            border-radius: var(--radius-pill);
+            cursor: pointer;
+            transition: var(--transition-fast);
+            box-shadow: 0 6px 18px rgba(0, 102, 255, 0.25);
+        }
+
+        .btn-optimize:hover {
+            background: var(--accent-primary-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 10px 24px rgba(0, 102, 255, 0.35);
+        }
+
+        .stat-card {
+            background: var(--bg-subtle);
+            border: var(--border-subtle);
+            border-radius: 18px;
+            padding: 1rem;
+            text-align: center;
+        }
+    </style>
+
+    <div class="container-fluid px-0">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+            <div class="d-flex align-items-center gap-3">
+                <img src="{% static 'images/workspace_circuit_studio.jpg' %}" alt="Quantum Circuit Optimizer" class="rounded-3 border d-none d-sm-block" style="width: 56px; height: 56px; object-fit: cover; border-color: #E4E4E7 !important;">
+                <div>
+                    <h3 class="fw-bold mb-1" style="color: var(--text-primary); letter-spacing: -0.02em;"><i class="fa-solid fa-sliders me-2 text-primary"></i>Quantum Circuit Optimizer</h3>
+                    <p class="text-secondary small mb-0">Transpile, reduce gate depth, eliminate redundant rotations, and map quantum algorithms to hardware topologies.</p>
+                </div>
+            </div>
+            <span class="studio-chip studio-chip-lime">PassManager L3</span>
+        </div>
+
+        <div class="row g-4">
+            <!-- Left Panel: Input & Output -->
+            <div class="col-lg-7">
+                <div class="glass-card mb-4">
+                    <h5 class="text-dark mb-3"><i class="fa-solid fa-code me-2 text-info"></i>Input Circuit Script</h5>
+                    <form id="optimizerForm">
+                        {% csrf_token %}
+                        <textarea class="code-input" id="circuitCode" placeholder="Paste your Qiskit code or QASM definition here..." required>qc = QuantumCircuit(3, 3)
+qc.h(0)
+qc.rz(0.5, 0)
+qc.rz(0.3, 0)
+qc.cx(0, 1)
+qc.cx(1, 2)
+qc.measure([0, 1, 2], [0, 1, 2])</textarea>
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <span class="text-secondary small"><i class="fa-solid fa-file-code me-1"></i>Supports Qiskit Python, OpenQASM 2.0/3.0</span>
+                            <button type="submit" class="btn-optimize" id="optimizeBtn"><i class="fa-solid fa-bolt me-1"></i> Optimize Circuit</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="glass-card d-none" id="resultCard">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="brand-text mb-0"><i class="fa-solid fa-square-check me-2"></i>Optimized Circuit Output</h5>
+                        <button class="btn btn-sm btn-success rounded-pill px-3" id="simTranspiledBtn" onclick="sendToSimulator()">
+                            <i class="fa-solid fa-play me-1"></i> Run in Simulator
+                        </button>
+                    </div>
+                    <pre class="code-input" id="optimizedOutput" style="min-height: 180px;"></pre>
+                </div>
+            </div>
+
+            <!-- Right Panel: Analytics & Metrics -->
+            <div class="col-lg-5">
+                <div class="glass-card">
+                    <h5 class="text-dark mb-3"><i class="fa-solid fa-chart-pie me-2 text-warning"></i>Optimization Analytics</h5>
+                    
+                    <div id="analyticsPlaceholder" class="text-center py-5 text-secondary">
+                        <i class="fa-solid fa-chart-line fa-3x mb-3 text-dark"></i>
+                        <p>Click <b>Optimize Circuit</b> to view gate depth reductions, fidelity gains, and hardware analytics.</p>
+                    </div>
+
+                    <div id="analyticsContent" class="d-none">
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <div class="stat-card">
+                                    <small class="text-secondary d-block">Gate Depth</small>
+                                    <span class="fs-4 fw-bold text-danger" id="depthBefore">-</span>
+                                    <i class="fa-solid fa-arrow-right mx-1 text-secondary"></i>
+                                    <span class="fs-4 fw-bold text-success" id="depthAfter">-</span>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="stat-card">
+                                    <small class="text-secondary d-block">Total Gates</small>
+                                    <span class="fs-4 fw-bold text-danger" id="gatesBefore">-</span>
+                                    <i class="fa-solid fa-arrow-right mx-1 text-secondary"></i>
+                                    <span class="fs-4 fw-bold text-success" id="gatesAfter">-</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="height: 220px;" class="mb-3">
+                            <canvas id="metricsChart"></canvas>
+                        </div>
+
+                        <div class="p-3 rounded bg-dark border border-secondary">
+                            <h6 class="text-warning mb-2"><i class="fa-solid fa-lightbulb me-1"></i>PassManager Optimization Log:</h6>
+                            <ul class="small text-muted mb-0 ps-3" id="suggestionsList"></ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('optimizerForm');
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+        let chartInstance = null;
+        let lastOptimizedCode = '';
+
+        // Auto-load code from URL parameter if provided
+        window.addEventListener('load', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const codeParam = urlParams.get('code');
+            if (codeParam) {
+                document.getElementById('circuitCode').value = codeParam;
+            }
+        });
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const code = document.getElementById('circuitCode').value;
+
+            const res = await fetch('/circuits/api/optimize/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken
+                },
+                body: JSON.stringify({ circuit_code: code })
+            });
+
+            const data = await res.json();
+            if (res.ok) {
+                renderResults(data);
+                if (window.showToast) {
+                    showToast('Transpilation Complete', `Depth reduced from ${data.before.circuit_depth} to ${data.after.circuit_depth}`, 'success');
+                }
+            }
+        });
+
+        function renderResults(data) {
+            document.getElementById('resultCard').classList.remove('d-none');
+            document.getElementById('analyticsPlaceholder').classList.add('d-none');
+            document.getElementById('analyticsContent').classList.remove('d-none');
+
+            lastOptimizedCode = data.optimized_code;
+            document.getElementById('optimizedOutput').innerText = data.optimized_code;
+
+            document.getElementById('depthBefore').innerText = data.before.circuit_depth;
+            document.getElementById('depthAfter').innerText = data.after.circuit_depth;
+            document.getElementById('gatesBefore').innerText = data.before.gate_count;
+            document.getElementById('gatesAfter').innerText = data.after.gate_count;
+
+            const suggestionsList = document.getElementById('suggestionsList');
+            suggestionsList.innerHTML = data.suggestions.map(s => `<li class="mb-1">${s}</li>`).join('');
+
+            // Render Chart
+            const ctx = document.getElementById('metricsChart').getContext('2d');
+            if (chartInstance) chartInstance.destroy();
+
+            chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Gate Count', 'Circuit Depth', 'Cost ($)'],
+                    datasets: [
+                        {
+                            label: 'Original',
+                            data: [data.before.gate_count, data.before.circuit_depth, data.before.execution_cost * 10],
+                            backgroundColor: 'rgba(239, 68, 68, 0.6)',
+                            borderColor: '#ef4444',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Optimized',
+                            data: [data.after.gate_count, data.after.circuit_depth, data.after.execution_cost * 10],
+                            backgroundColor: 'rgba(34, 197, 94, 0.6)',
+                            borderColor: '#22c55e',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' } },
+                        x: { grid: { color: 'rgba(255,255,255,0.05)' } }
+                    },
+                    plugins: {
+                        legend: { labels: { color: '#e2e8f0' } }
+                    }
+                }
+            });
+        }
+
+        function sendToSimulator() {
+            if (lastOptimizedCode) {
+                window.location.href = `/simulator/?code=${encodeURIComponent(lastOptimizedCode)}`;
+            }
+        }
+    </script>
+{% endblock %}

@@ -1,0 +1,184 @@
+/* landing.css */
+
+/* ---- Global Styles ---- */
+html, body {
+    height: 100%;
+    margin: 0;
+    font-family: 'Inter', sans-serif;
+    color: #e0e7ff; /* light bluish */
+    background: linear-gradient(135deg, #0a0f33, #1a0033, #2a0a5e);
+    background-size: 400% 400%;
+    animation: gradientShift 20s ease infinite;
+    overflow-x: hidden;
+}
+
+@keyframes gradientShift {
+    0% {background-position: 0% 50%;}
+    50% {background-position: 100% 50%;}
+    100% {background-position: 0% 50%;}
+}
+
+/* Glassmorphism utility */
+.glass-card {
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    backdrop-filter: blur(12px) saturate(180%);
+    -webkit-backdrop-filter: blur(12px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 2rem;
+    margin: 1rem;
+    color: #e0e7ff;
+    box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+    transition: transform 0.3s ease;
+}
+.glass-card:hover {
+    transform: translateY(-6px);
+}
+
+/* Hero Section */
+.hero-section {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+#hero-canvas {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+}
+.hero-content {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    max-width: 800px;
+}
+.hero-content h1 {
+    font-size: 4rem;
+    color: #00ffff; /* cyan */
+    text-shadow: 0 0 10px #00ffff, 0 0 20px #00ffff;
+    margin-bottom: 1rem;
+    animation: glitch 2s infinite;
+}
+@keyframes glitch {
+    0% { text-shadow: 2px 0 #ff00ff, -2px 0 #00ffff; }
+    20% { text-shadow: -2px 0 #ff00ff, 2px 0 #00ffff; }
+    40% { text-shadow: 2px 0 #ff00ff, -2px 0 #00ffff; }
+    60% { text-shadow: -2px 0 #ff00ff, 2px 0 #00ffff; }
+    80% { text-shadow: 2px 0 #ff00ff, -2px 0 #00ffff; }
+    100% { text-shadow: -2px 0 #ff00ff, 2px 0 #00ffff; }
+}
+.glow-btn {
+    display: inline-block;
+    padding: 0.75rem 2rem;
+    font-size: 1.1rem;
+    color: #fff;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid #00ffff;
+    border-radius: 30px;
+    backdrop-filter: blur(8px);
+    text-decoration: none;
+    transition: box-shadow 0.3s ease, transform 0.3s ease;
+    box-shadow: 0 0 12px #00ffff, 0 0 24px #00ffff;
+}
+.glow-btn:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 0 20px #00ffff, 0 0 40px #00ffff;
+}
+
+/* Navigation */
+.responsive-nav {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    background: rgba(10,15,51,0.7);
+    backdrop-filter: blur(8px);
+    z-index: 1000;
+}
+.responsive-nav ul {
+    display: flex;
+    justify-content: center;
+    list-style: none;
+    margin: 0;
+    padding: 0.5rem 0;
+}
+.responsive-nav li a {
+    color: #e0e7ff;
+    margin: 0 1rem;
+    text-decoration: none;
+    font-weight: 600;
+    position: relative;
+}
+.responsive-nav li a::after {
+    content: '';
+    position: absolute;
+    width: 0%;
+    height: 2px;
+    bottom: -4px;
+    left: 0;
+    background: #00ffff;
+    transition: width 0.3s ease;
+}
+.responsive-nav li a:hover::after {
+    width: 100%;
+}
+
+/* Sections */
+.section {
+    padding: 4rem 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+.cards-section {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+.stat-item h2 {
+    font-size: 3rem;
+    color: #ff00ff; /* purple */
+    margin-bottom: 0.5rem;
+}
+.testimonial {
+    max-width: 600px;
+    margin: 1rem;
+}
+.faq-section details {
+    margin: 1rem 0;
+    width: 80%;
+    text-align: left;
+    background: rgba(255,255,255,0.05);
+    border-radius: 8px;
+    padding: 1rem;
+}
+
+/* Footer */
+.footer {
+    background: rgba(10,15,51,0.9);
+    color: #e0e7ff;
+    text-align: center;
+    padding: 2rem 0;
+}
+.social-icons .icon {
+    font-size: 1.5rem;
+    margin: 0 0.5rem;
+    color: #00ffff;
+    transition: color 0.3s;
+}
+.social-icons .icon:hover {
+    color: #ff00ff;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .hero-content h1 {font-size: 2.5rem;}
+    .cards-section {flex-direction: column;}
+    .responsive-nav ul {flex-direction: column;}
+    .responsive-nav li {margin: 0.5rem 0;}
+}

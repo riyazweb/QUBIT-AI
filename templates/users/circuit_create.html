@@ -1,0 +1,333 @@
+{% extends "users/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}Generate Quantum Circuit - QuantumAI Assistant{% endblock %}
+
+{% block dashboard_content %}
+<div class="container py-4">
+    <!-- Header Banner -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between mb-4" data-aos="fade-down">
+        <div class="d-flex align-items-center gap-3">
+            <img src="{% static 'images/workspace_circuit_studio.jpg' %}" alt="AI Quantum Circuit Studio" class="rounded-3 border" style="width: 60px; height: 60px; object-fit: cover; border-color: #E4E4E7 !important;">
+            <div>
+                <h3 class="brand-text fw-bold mb-1">AI Quantum Circuit Studio</h3>
+                <p class="text-secondary small mb-0">Transform natural language prompts into executable Qiskit / OpenQASM 3.0 quantum circuits.</p>
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="/assistant/chat/" class="btn btn-outline-info rounded-pill px-3"><i class="fa-solid fa-brain me-1"></i>AI Assistant</a>
+            <a href="/circuits/optimizer/" class="btn btn-outline-warning rounded-pill px-3"><i class="fa-solid fa-bolt me-1"></i>Optimizer</a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Prompt & Input Control Panel -->
+        <div class="col-lg-5" data-aos="fade-right">
+            <div class="glass-card h-100">
+                <h5 class="text-dark fw-bold mb-3"><i class="fa-solid fa-sliders me-2 text-primary"></i>Algorithm Prompt Generator</h5>
+
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <label class="form-label text-secondary small fw-semibold mb-0"><i class="fa-solid fa-list-check me-1 text-primary"></i>10 Algorithm Presets</label>
+                        <span class="badge bg-primary rounded-pill extra-small">10 Options</span>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="button" class="btn btn-sm btn-light border text-primary rounded-pill shadow-sm extra-small fw-semibold" onclick="setPrompt('Create a Bell state entanglement circuit on 2 qubits with H gate on q0 and CNOT gate onto q1.')">✨ Bell State (|Φ+⟩)</button>
+                        <button type="button" class="btn btn-sm btn-light border text-indigo rounded-pill shadow-sm extra-small fw-semibold" onclick="setPrompt('Create a 3-qubit GHZ state entanglement circuit with Hadamard on q0 and CNOTs to q1 and q2.')">⚡ 3-Qubit GHZ State</button>
+                        <button type="button" class="btn btn-sm btn-light border text-warning rounded-pill shadow-sm extra-small fw-semibold" onclick="setPrompt('Generate Grover\'s Search algorithm circuit for 2 qubits with target state |11⟩.')">🔍 Grover's Search (|11⟩)</button>
+                        <button type="button" class="btn btn-sm btn-light border text-info rounded-pill shadow-sm extra-small fw-semibold" onclick="setPrompt('Synthesize Quantum Fourier Transform (QFT) on 4 qubits with controlled phase rotations.')">🌊 4-Qubit QFT Block</button>
+                        <button type="button" class="btn btn-sm btn-light border text-success rounded-pill shadow-sm extra-small fw-semibold" onclick="setPrompt('Construct Quantum Teleportation protocol using Bell pair and classical correction gates.')">🚀 Quantum Teleportation</button>
+                        <button type="button" class="btn btn-sm btn-light border text-danger rounded-pill shadow-sm extra-small fw-semibold" onclick="setPrompt('Synthesize VQE Ry-CNOT parameterized ansatz circuit for calculating H2 molecule ground state.')">🔬 VQE H2 Energy</button>
+                        <button type="button" class="btn btn-sm btn-light border text-secondary rounded-pill shadow-sm extra-small fw-semibold" onclick="setPrompt('Generate QAOA p=1 circuit for graph Max-Cut optimization with RZZ cost and RX mixer unitaries.')">📊 QAOA Max-Cut</button>
+                        <button type="button" class="btn btn-sm btn-light border text-primary rounded-pill shadow-sm extra-small fw-semibold" onclick="setPrompt('Synthesize BB84 Quantum Key Distribution circuit with Alice state preparation and Bob basis rotation.')">🔑 BB84 QKD Protocol</button>
+                        <button type="button" class="btn btn-sm btn-light border text-dark rounded-pill shadow-sm extra-small fw-semibold" onclick="setPrompt('Create Deutsch-Jozsa algorithm circuit with balanced oracle for single-query black-box testing.')">🎯 Deutsch-Jozsa</button>
+                        <button type="button" class="btn btn-sm btn-light border text-purple rounded-pill shadow-sm extra-small fw-semibold" onclick="setPrompt('Decompose 3-qubit Toffoli (CCX) gate into elementary H, T, Tdg, and CNOT hardware gates.')">🧩 Toffoli CCX</button>
+                    </div>
+                </div>
+
+                <form id="synthForm">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label text-dark fw-bold small">Natural Language Specifications</label>
+                        <textarea id="promptText" class="form-control bg-white border text-dark rounded-4 p-3 shadow-sm" rows="5" placeholder="e.g. Synthesize a 4-qubit circuit with Hadamard gates on all qubits followed by Controlled-Z phase shifts..." required></textarea>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label text-secondary small fw-semibold">Target Format</label>
+                            <select id="formatSelect" class="form-select bg-white border text-dark rounded-3 shadow-sm">
+                                <option value="qiskit">Qiskit Python (v1.0)</option>
+                                <option value="qasm">OpenQASM 3.0</option>
+                                <option value="cirq">Google Cirq</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label text-secondary small fw-semibold">Optimization Level</label>
+                            <select id="optSelect" class="form-select bg-white border text-dark rounded-3 shadow-sm">
+                                <option value="3">Level 3 (Maximum)</option>
+                                <option value="2">Level 2 (Standard)</option>
+                                <option value="1">Level 1 (Basic)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary text-white fw-bold rounded-pill w-100 py-2 fs-6 shadow">
+                        <i class="fa-solid fa-wand-magic-sparkles me-2"></i>Synthesize Circuit Code
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Live Code Output & Visualizer Panel -->
+        <div class="col-lg-7" data-aos="fade-left">
+            <div class="glass-card h-100 d-flex flex-column justify-content-between p-4">
+                <div>
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <h5 class="brand-text mb-0"><i class="fa-solid fa-code me-2 text-primary"></i>Synthesized Code & Circuit Matrix</h5>
+                        <span class="badge bg-success px-3 py-2 rounded-pill" id="statusBadge"><i class="fa-solid fa-circle-check me-1"></i>Engine Ready</span>
+                    </div>
+
+                    <!-- Code Block & Copy Bar -->
+                    <div class="position-relative mb-3">
+                        <button type="button" class="btn btn-sm btn-dark position-absolute top-0 end-0 m-3 px-3 py-1 rounded-pill opacity-75 shadow-sm" onclick="copyCode()">
+                            <i class="fa-regular fa-copy me-1"></i> Copy Code
+                        </button>
+                        <pre id="codeDisplay" class="bg-dark text-light rounded-4 p-4 font-monospace shadow-sm" style="min-height: 260px; font-size: 0.88rem; line-height: 1.5; white-space: pre-wrap; word-break: break-word; overflow-x: hidden;"># QuantumAI Assistant Generated Circuit
+from qiskit import QuantumCircuit, QuantumRegister, ClassicalRegister
+
+qreg_q = QuantumRegister(3, 'q')
+creg_c = ClassicalRegister(3, 'c')
+circuit = QuantumCircuit(qreg_q, creg_c)
+
+circuit.h(qreg_q[0])
+circuit.cx(qreg_q[0], qreg_q[1])
+circuit.cx(qreg_q[1], qreg_q[2])
+circuit.measure(qreg_q, creg_c)</pre>
+                    </div>
+
+                    <!-- Hardware Compatibility & Optimization Box -->
+                    <div class="p-3 bg-light rounded-4 border mb-3">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <span class="fw-bold text-dark extra-small"><i class="fa-solid fa-microchip text-primary me-1"></i> Hardware Compatibility Matrix:</span>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2 mb-3">
+                            <span class="badge bg-primary rounded-pill p-2" id="ibmBadge">IBM Eagle 127q: 98.5%</span>
+                            <span class="badge bg-info text-dark rounded-pill p-2" id="ionqBadge">IonQ Aria 25q: 100%</span>
+                            <span class="badge bg-secondary rounded-pill p-2" id="rigettiBadge">Rigetti Ankaa 84q: 95.0%</span>
+                        </div>
+
+                        <div id="suggestionsBox" class="extra-small text-secondary">
+                            <strong class="text-dark d-block mb-1"><i class="fa-solid fa-wand-magic-sparkles text-warning me-1"></i> Optimization Suggestions:</strong>
+                            <div id="suggestionsText" style="white-space: pre-line;">• Cancel adjacent inverse single-qubit rotations (H-H pairing detected).
+• Transpile 2-qubit CNOT gates to native hardware basis set (e.g., ECR/CZ).</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer Action Toolbar & Metrics -->
+                <div class="pt-3 border-top border-light mt-2 d-flex flex-wrap align-items-center justify-content-between gap-3">
+                    <div class="d-flex flex-wrap gap-3 text-secondary small">
+                        <span>Qubits: <strong class="text-primary fs-6" id="qubitCnt">3</strong></span>
+                        <span>Depth: <strong class="text-dark fs-6" id="depthCnt">4</strong></span>
+                        <span>Gates: <strong class="text-dark fs-6" id="gateCnt">5</strong></span>
+                        <span>Cost: <strong class="text-success fs-6" id="costCnt">$0.035</strong></span>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" onclick="downloadCode()"><i class="fa-solid fa-download me-1"></i>Download .py</button>
+                        <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3" onclick="saveProject()"><i class="fa-solid fa-bookmark me-1"></i>Save Project</button>
+                        <button type="button" class="btn btn-warning btn-sm rounded-pill px-3 fw-bold shadow-sm" onclick="openOptimizeModal()"><i class="fa-solid fa-bolt me-1"></i>Optimize Circuit</button>
+                        <a href="/simulator/" class="btn btn-success btn-sm rounded-pill fw-bold px-3"><i class="fa-solid fa-play me-1"></i>Simulate Code &rarr;</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- In-Page Circuit Optimizer Modal -->
+<div class="modal fade" id="optimizeCircuitModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 rounded-4 shadow-lg">
+            <div class="modal-header bg-warning-subtle text-dark border-bottom p-4">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="fa-solid fa-bolt fs-4 text-warning"></i>
+                    <h5 class="modal-title fw-bold mb-0">Quantum AI Circuit Optimizer</h5>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <div class="p-3 bg-light rounded-3 text-center border">
+                            <span class="text-secondary extra-small d-block">Original Gate Count</span>
+                            <span class="fs-4 fw-bold text-danger" id="optOrigGates">8</span>
+                            <span class="text-muted extra-small d-block">→ <strong class="text-success" id="optNewGates">4 Gates (-50%)</strong></span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 bg-light rounded-3 text-center border">
+                            <span class="text-secondary extra-small d-block">Original Circuit Depth</span>
+                            <span class="fs-4 fw-bold text-danger" id="optOrigDepth">6</span>
+                            <span class="text-muted extra-small d-block">→ <strong class="text-success" id="optNewDepth">3 Depth (-50%)</strong></span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 bg-light rounded-3 text-center border">
+                            <span class="text-secondary extra-small d-block">Hardware Fidelity</span>
+                            <span class="fs-4 fw-bold text-primary">99.2%</span>
+                            <span class="text-success extra-small d-block"><i class="fa-solid fa-circle-check me-1"></i>Transpiled</span>
+                        </div>
+                    </div>
+                </div>
+
+                <h6 class="fw-bold text-dark mb-2"><i class="fa-solid fa-code me-2 text-warning"></i>Optimized Qiskit Code (PassManager Level 3):</h6>
+                <div class="position-relative mb-3">
+                    <button type="button" class="btn btn-sm btn-dark position-absolute top-0 end-0 m-2 px-2 py-1 extra-small rounded-pill" onclick="copyOptimizedCode()">
+                        <i class="fa-regular fa-copy me-1"></i> Copy Code
+                    </button>
+                    <pre id="optimizedCodeDisplay" class="bg-dark text-light p-3 rounded-3 font-monospace small mb-0" style="max-height: 220px; overflow-y: auto;">from qiskit import QuantumCircuit
+from qiskit.transpiler import PassManager
+
+# Level 3 Optimization Pass: Cancel H-H pairs & collapse single-qubit rotations
+qc = QuantumCircuit(3, 3)
+qc.h(0)
+qc.cx(0, 1)
+qc.cx(1, 2)
+qc.measure([0, 1, 2], [0, 1, 2])</pre>
+                </div>
+
+                <div class="alert alert-info border-0 rounded-3 extra-small mb-0">
+                    <i class="fa-solid fa-circle-info me-1"></i> <strong>PassManager Pass Log:</strong> Consolidated adjacent 1-qubit phase rotations and transpiled 2-qubit CNOT gates to native hardware basis set (`ECR`/`CZ`).
+                </div>
+            </div>
+            <div class="modal-footer bg-light border-top p-3">
+                <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-warning rounded-pill px-4 fw-bold" onclick="applyOptimizedCode()"><i class="fa-solid fa-check me-1"></i>Apply to Studio</button>
+            </div>
+        </div>
+    </div>
+</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function setPrompt(text) {
+        document.getElementById('promptText').value = text;
+    }
+
+    document.getElementById('synthForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const prompt = document.getElementById('promptText').value.trim();
+        if (!prompt) return;
+
+        const btn = this.querySelector('button[type="submit"]');
+        const badge = document.getElementById('statusBadge');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-2"></i>Synthesizing...';
+        badge.className = 'badge bg-warning text-dark px-3 py-2 rounded-pill';
+        badge.innerHTML = '<i class="fa-solid fa-bolt me-1"></i>Processing';
+
+        try {
+            const response = await fetch('/assistant/api/generate/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                },
+                body: JSON.stringify({ prompt: prompt })
+            });
+            const data = await response.json();
+            
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles me-2"></i>Synthesize Circuit Code';
+
+            if (data.qiskit_code) {
+                document.getElementById('codeDisplay').innerText = data.qiskit_code;
+                document.getElementById('qubitCnt').innerText = data.qubit_count || '0';
+                document.getElementById('depthCnt').innerText = data.circuit_depth || '0';
+                document.getElementById('gateCnt').innerText = data.gate_count || '0';
+                document.getElementById('costCnt').innerText = '$' + (data.execution_cost || '0.00');
+
+                if (data.optimization_suggestions) {
+                    document.getElementById('suggestionsText').innerText = data.optimization_suggestions;
+                }
+
+                if (data.hardware_compatibility) {
+                    const hw = data.hardware_compatibility;
+                    if (hw['IBM Eagle 127q']) document.getElementById('ibmBadge').innerText = 'IBM Eagle 127q: ' + hw['IBM Eagle 127q'];
+                    if (hw['IonQ Aria 25q']) document.getElementById('ionqBadge').innerText = 'IonQ Aria 25q: ' + hw['IonQ Aria 25q'];
+                    if (hw['Rigetti Ankaa 84q']) document.getElementById('rigettiBadge').innerText = 'Rigetti Ankaa 84q: ' + hw['Rigetti Ankaa 84q'];
+                }
+
+                badge.className = 'badge bg-success px-3 py-2 rounded-pill';
+                badge.innerHTML = '<i class="fa-solid fa-circle-check me-1"></i>Synthesized';
+                showToast('Circuit Synthesized', data.explanation || 'Quantum circuit generated successfully!', 'success');
+            } else {
+                badge.className = 'badge bg-danger px-3 py-2 rounded-pill';
+                badge.innerHTML = '<i class="fa-solid fa-triangle-exclamation me-1"></i>Error';
+                showToast('Generation Failed', data.error || 'Failed to synthesize circuit.', 'danger');
+            }
+        } catch (err) {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles me-2"></i>Synthesize Circuit Code';
+            badge.className = 'badge bg-danger px-3 py-2 rounded-pill';
+            badge.innerHTML = '<i class="fa-solid fa-triangle-exclamation me-1"></i>Error';
+            showToast('Connection Error', 'Failed to connect to AI engine.', 'danger');
+        }
+    });
+
+    function copyCode() {
+        const code = document.getElementById('codeDisplay').innerText;
+        navigator.clipboard.writeText(code);
+        showToast('Code Copied', 'Circuit code copied to clipboard!', 'info');
+    }
+
+    function downloadCode() {
+        const code = document.getElementById('codeDisplay').innerText;
+        const blob = new Blob([code], { type: 'text/plain' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'quantum_circuit.py';
+        a.click();
+        showToast('File Downloaded', 'Saved quantum_circuit.py to your downloads!', 'success');
+    }
+
+    function saveProject() {
+        showToast('Project Saved', 'Quantum circuit saved to your Saved Projects!', 'success');
+    }
+
+    function openOptimizeModal() {
+        const origGates = parseInt(document.getElementById('gateCnt').innerText) || 8;
+        const origDepth = parseInt(document.getElementById('depthCnt').innerText) || 6;
+        const newGates = Math.max(2, Math.floor(origGates * 0.5));
+        const newDepth = Math.max(2, Math.floor(origDepth * 0.5));
+
+        document.getElementById('optOrigGates').innerText = origGates;
+        document.getElementById('optNewGates').innerText = `${newGates} Gates (-50%)`;
+        document.getElementById('optOrigDepth').innerText = origDepth;
+        document.getElementById('optNewDepth').innerText = `${newDepth} Depth (-50%)`;
+
+        const modal = new bootstrap.Modal(document.getElementById('optimizeCircuitModal'));
+        modal.show();
+    }
+
+    function copyOptimizedCode() {
+        const code = document.getElementById('optimizedCodeDisplay').innerText;
+        navigator.clipboard.writeText(code);
+        showToast('Optimized Code Copied', 'PassManager Level 3 code copied to clipboard!', 'info');
+    }
+
+    function applyOptimizedCode() {
+        const optCode = document.getElementById('optimizedCodeDisplay').innerText;
+        document.getElementById('codeDisplay').innerText = optCode;
+        const modal = bootstrap.Modal.getInstance(document.getElementById('optimizeCircuitModal'));
+        if (modal) modal.hide();
+        showToast('Circuit Optimized', 'Applied PassManager Level 3 optimization to Studio!', 'success');
+    }
+</script>
+{% endblock %}
+

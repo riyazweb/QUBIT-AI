@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+{% load static %}
+{% load i18n %}
+{% load crispy_forms_tags %}
+
+{% block title %}Sign In - QubitAI{% endblock %}
+
+{% block navbar %}{% endblock %}
+
+{% block content %}
+<style>
+    .auth-container {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem 1rem;
+        background-color: #FFFFFF;
+    }
+
+    .auth-card {
+        background: #FFFFFF;
+        border: 1px solid #E4E4E7;
+        border-radius: 16px;
+        padding: 2.25rem 2rem;
+        width: 100%;
+        max-width: 440px;
+        position: relative;
+    }
+
+    .auth-title {
+        font-family: var(--font-sans);
+        font-weight: 800;
+        font-size: 1.65rem;
+        color: #09090B;
+        letter-spacing: -0.025em;
+        text-align: center;
+        margin-bottom: 0.35rem;
+    }
+
+    .auth-subtitle {
+        color: #52525B;
+        font-size: 0.92rem;
+        text-align: center;
+        margin-bottom: 1.5rem;
+    }
+
+    .auth-card label {
+        color: #09090B;
+        font-weight: 600;
+        font-size: 0.86rem;
+        margin-bottom: 0.35rem;
+    }
+
+    .auth-card input.form-control {
+        background: #FFFFFF;
+        border: 1px solid #E4E4E7;
+        color: #09090B;
+        border-radius: 8px;
+        padding: 0.68rem 0.9rem;
+        min-height: 44px;
+        font-size: 0.92rem;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .auth-card input.form-control:focus {
+        background: #FFFFFF;
+        border-color: #0066FF;
+        box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px rgba(0, 102, 255, 0.35);
+        color: #09090B;
+        outline: none;
+    }
+
+    .auth-card .form-check-label {
+        color: #52525B;
+        font-size: 0.86rem;
+    }
+
+    .btn-quantum-submit {
+        background: #0066FF;
+        border: 1px solid #0066FF;
+        color: #FFFFFF;
+        font-weight: 600;
+        font-size: 0.95rem;
+        border-radius: 8px;
+        padding: 0.72rem 1.4rem;
+        min-height: 44px;
+        transition: background-color 0.15s ease;
+        margin-top: 0.75rem;
+    }
+
+    .btn-quantum-submit:hover {
+        background: #0052CC;
+        border-color: #0052CC;
+        color: #FFFFFF;
+    }
+
+    .auth-footer {
+        text-align: center;
+        margin-top: 1.5rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid #E4E4E7;
+        color: #52525B;
+        font-size: 0.88rem;
+    }
+
+    .auth-footer a {
+        color: #0066FF;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .auth-footer a:hover {
+        text-decoration: underline;
+    }
+
+    .auth-icon-badge {
+        width: 52px;
+        height: 52px;
+        background: rgba(0, 102, 255, 0.08);
+        border: 1px solid rgba(0, 102, 255, 0.22);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+        color: #0066FF;
+        font-size: 1.35rem;
+    }
+</style>
+
+<div class="container-fluid auth-container magic-dot-grid">
+    <div class="auth-card magic-border-beam">
+        <div class="text-center mb-3">
+            <img src="{% static 'images/auth_quantum_portal.jpg' %}" alt="QubitAI Quantum Core" class="rounded-4 border" style="width: 84px; height: 84px; object-fit: cover; border-color: #E4E4E7 !important;">
+        </div>
+        <h2 class="auth-title">{% trans "Sign In to QubitAI" %}</h2>
+        <p class="auth-subtitle">Access your quantum workspace, AI Copilot, and simulator.</p>
+
+        {% if request.user.is_authenticated %}
+            <div class="p-3 rounded-3 mb-3 text-center" style="background: rgba(0, 102, 255, 0.08); border: 1px solid rgba(0, 102, 255, 0.25);">
+                <div class="small fw-semibold text-dark mb-2">Signed in as <strong>{{ request.user.username }}</strong></div>
+                <a href="/dashboard/" class="btn-studio-primary magic-shimmer-btn btn-sm w-100">Open Workspace Dashboard &rarr;</a>
+            </div>
+        {% endif %}
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-info border-0 rounded-3 small mb-3 text-center" style="background: rgba(0, 102, 255, 0.08); color: #0052CC;">
+                    <i class="fa-solid fa-circle-check me-1"></i> {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form class="login" method="POST" action="{% url 'account_login' %}">
+            {% csrf_token %}
+            {{ form|crispy }}
+            {% if redirect_field_value %}
+            <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}" />
+            {% endif %}
+            <div class="d-grid">
+                <button class="btn btn-quantum-submit magic-shimmer-btn" type="submit">{% trans "Sign In" %}</button>
+            </div>
+        </form>
+
+        <div class="auth-footer">
+            {% trans "Don't have an account?" %} <a href="{% url 'account_signup' %}">{% trans "Create Account" %}</a>
+            <div class="mt-2">
+                <a href="/" class="text-secondary small fw-normal"><i class="fa-solid fa-arrow-left me-1"></i> Back to Home</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

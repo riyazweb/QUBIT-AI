@@ -1,0 +1,1250 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}QubitAI – Generative AI-Powered Quantum Assistance System{% endblock %}
+
+{% block content %}
+<style>
+    .home-container {
+        max-width: 1380px;
+        margin: 0 auto;
+        padding: 2rem 1.5rem 3rem 1.5rem;
+    }
+
+    /* Hero Title + Side Logo */
+    .hero-banner-card {
+        background: var(--bg-surface);
+        border: var(--border-subtle);
+        border-radius: var(--radius-card-lg);
+        padding: 3.2rem 2.8rem;
+        box-shadow: var(--shadow-card);
+        margin-bottom: 2.25rem;
+    }
+
+    .hero-main-title {
+        font-size: clamp(2.1rem, 4.2vw, 3.35rem);
+        font-weight: 800;
+        color: var(--text-primary);
+        letter-spacing: -0.03em;
+        line-height: 1.12;
+        margin-bottom: 1.15rem;
+    }
+
+    .hero-main-title span {
+        color: var(--accent-primary);
+    }
+
+    .hero-lead-lg {
+        font-size: 1.15rem;
+        color: var(--text-secondary);
+        line-height: 1.65;
+        margin-bottom: 1.85rem;
+        max-width: 680px;
+    }
+
+    .side-logo-frame {
+        background: var(--bg-subtle);
+        border: var(--border-subtle);
+        border-radius: 28px;
+        padding: 2.25rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+    }
+
+    /* Section Headings */
+    .sec-kicker {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--accent-primary);
+        margin-bottom: 0.35rem;
+    }
+
+    .sec-title {
+        font-size: clamp(1.65rem, 2.8vw, 2.25rem);
+        font-weight: 800;
+        color: var(--text-primary);
+        letter-spacing: -0.025em;
+        margin-bottom: 0.65rem;
+    }
+
+    /* Rolling Wire Signal Animation */
+    .wire-track {
+        position: relative;
+        height: 58px;
+        background: #0B1120;
+        border-radius: 16px;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        border: 1px solid #1E293B;
+    }
+
+    .wire-line-bg {
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: rgba(148, 163, 184, 0.25);
+        top: 50%;
+        transform: translateY(-50%);
+    }
+
+    .rolling-signal-strip {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        white-space: nowrap;
+        animation: rollWireLeft 8s linear infinite;
+        padding-left: 100%;
+    }
+
+    @keyframes rollWireLeft {
+        0% { transform: translateX(0); }
+        100% { transform: translateX(-100%); }
+    }
+
+    .bit-pill {
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        font-weight: 700;
+        padding: 0.28rem 0.75rem;
+        border-radius: 9999px;
+        z-index: 2;
+    }
+
+    .bit-true { background: rgba(16, 185, 129, 0.2); color: #34D399; border: 1px solid #10B981; }
+    .bit-false { background: rgba(239, 68, 68, 0.2); color: #F87171; border: 1px solid #EF4444; }
+
+    /* Quantum Simultaneous Strip */
+    .quantum-simultaneous-track {
+        position: relative;
+        height: 58px;
+        background: #0B1120;
+        border-radius: 16px;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: space-around;
+        padding: 0 1rem;
+        border: 1px solid #0066FF;
+        box-shadow: inset 0 0 24px rgba(0, 102, 255, 0.22);
+    }
+
+    .q-super-node {
+        font-family: var(--font-mono);
+        font-size: 0.82rem;
+        font-weight: 700;
+        padding: 0.3rem 0.8rem;
+        border-radius: 9999px;
+        background: rgba(0, 102, 255, 0.25);
+        color: #93C5FD;
+        border: 1px solid #3B82F6;
+        animation: pulseSuper 1.6s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulseSuper {
+        0% { transform: scale(0.95); opacity: 0.8; }
+        100% { transform: scale(1.06); opacity: 1; box-shadow: 0 0 14px rgba(59, 130, 246, 0.55); }
+    }
+
+    /* Maze Canvas Cards */
+    .maze-canvas-wrap {
+        background: #FFFFFF;
+        border-radius: 20px;
+        padding: 1.15rem;
+        border: 1px solid #E2E8F0;
+        box-shadow: var(--shadow-card);
+    }
+
+    /* Provider Logo Cards */
+    .provider-card {
+        background: var(--bg-surface);
+        border: var(--border-subtle);
+        border-radius: 22px;
+        padding: 1.5rem;
+        text-align: center;
+        height: 100%;
+        box-shadow: var(--shadow-card);
+        transition: var(--transition-fast);
+    }
+
+    .provider-card:hover {
+        transform: translateY(-3px);
+        border-color: var(--accent-primary);
+        box-shadow: var(--shadow-hover);
+    }
+</style>
+
+{% include "includes/navbar.html" %}
+
+<div class="home-container">
+
+    <!-- 1. PROJECT TITLE AT TOP + SIDE LOGO -->
+    <section class="hero-banner-card magic-border-beam magic-dot-grid">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+                <div class="d-inline-flex align-items-center gap-2 mb-3">
+                    <span class="studio-chip studio-chip-lime">Live Qiskit 1.0 + AI</span>
+                    <span class="studio-chip studio-chip-blue">Major Quantum Platform</span>
+                </div>
+                <h1 class="hero-main-title">
+                    <span>QubitAI</span> &ndash; Generative AI-Powered Quantum Assistance System
+                </h1>
+                <p class="hero-lead-lg">
+                    Turn plain English questions into real, executable quantum circuits. Understand the difference between classical computers and quantum supercomputers through live animations, mazes, and real hardware execution.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="/assistant/chat/" class="btn-studio-primary magic-shimmer-btn px-4 py-3">
+                        <i class="fa-solid fa-terminal"></i> Open AI Copilot
+                    </a>
+                    <a href="/dashboard/" class="btn-studio-secondary px-4 py-3">
+                        <i class="fa-solid fa-table-cells-large text-primary"></i> User Workspace
+                    </a>
+                    <a href="/custom-admin/dashboard/" class="btn-studio-secondary px-4 py-3">
+                        <i class="fa-solid fa-shield-halved text-primary"></i> Admin Portal
+                    </a>
+                </div>
+            </div>
+
+            <!-- Side Logo & Generated Quantum Processor Illustration -->
+            <div class="col-lg-4">
+                <div class="side-logo-frame" style="background: #FFFFFF;">
+                    <img src="{% static 'images/home_hero_quantum.jpg' %}" alt="QubitAI Quantum Processor" class="img-fluid rounded-4 mb-3 w-100" style="max-height: 270px; object-fit: contain;">
+                    <div class="fw-extrabold fs-4" style="color: var(--text-primary); letter-spacing: -0.02em;">QubitAI</div>
+                    <div class="small text-secondary fw-semibold">Generative Quantum Assistant</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. AI vs NON-AI & QUANTUM vs NORMAL PC + LIVE ANIMATIONS + BIG TEXT -->
+    <section class="mb-5">
+        <div class="mb-4">
+            <div class="sec-kicker">Core Concepts</div>
+            <h2 class="sec-title" style="font-size: clamp(1.9rem, 3.2vw, 2.5rem);">AI vs. Non-AI &amp; Quantum vs. Normal PC</h2>
+            <p class="text-secondary" style="max-width: 820px; font-size: 1.15rem; line-height: 1.6;">
+                See clearly how Generative AI differs from traditional non-AI software, and why a Quantum Computer solves massive problems that freeze a normal PC.
+            </p>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <!-- AI vs Non-AI (Big Visual Live Terminal Animation) -->
+            <div class="col-lg-6">
+                <div class="studio-card h-100">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <span class="studio-chip studio-chip-blue" style="font-size: 0.95rem; padding: 0.45rem 1.1rem;"><i class="fa-solid fa-robot"></i> AI vs. Non-AI</span>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <div class="p-3 rounded-4 border h-100 d-flex flex-column justify-content-between" style="background: var(--bg-subtle);">
+                                <div>
+                                    <div class="fw-bold text-danger mb-2" style="font-size: 1.15rem;"><i class="fa-solid fa-ban me-1"></i> Non-AI (Traditional)</div>
+                                    <p class="text-secondary mb-3" style="font-size: 1.02rem;">Follows fixed, hard-coded rules. Fails on any new human question.</p>
+                                </div>
+                                <div class="p-3 rounded-4 bg-dark text-light mono-val" style="font-size: 0.85rem; min-height: 112px; display: flex; flex-direction: column; justify-content: space-between;">
+                                    <div class="text-secondary">&gt; User: "Find 1 in 1M"</div>
+                                    <div class="text-warning" id="nonAiStepTxt">Checking rule table...</div>
+                                    <div class="fw-bold text-danger" id="nonAiResultTxt">✖ ERROR: Unknown Command</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="p-3 rounded-4 border h-100 d-flex flex-column justify-content-between" style="background: var(--accent-primary-soft); border-color: rgba(0,102,255,0.25) !important;">
+                                <div>
+                                    <div class="fw-bold text-primary mb-2" style="font-size: 1.15rem;"><i class="fa-solid fa-wand-magic-sparkles me-1"></i> Generative AI (QubitAI)</div>
+                                    <p class="text-dark mb-3" style="font-size: 1.02rem;">Understands plain English and writes custom Qiskit circuits live.</p>
+                                </div>
+                                <div class="p-3 rounded-4 bg-dark text-light mono-val" style="font-size: 0.85rem; min-height: 112px; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid #0066FF;">
+                                    <div class="text-info" id="genAiPromptTxt">&gt; "Find 1 in 1,000,000"</div>
+                                    <div class="text-light" id="genAiCodeTxt">qc = QuantumCircuit(2)<br>qc.h([0,1]); qc.cz(0,1)</div>
+                                    <div class="fw-bold text-success" id="genAiStatusTxt">✓ Executable Circuit Ready</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quantum vs Normal PC (Big Visual Item Scanner Animation) -->
+            <div class="col-lg-6">
+                <div class="studio-card h-100">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <span class="studio-chip studio-chip-lime" style="font-size: 0.95rem; padding: 0.45rem 1.1rem;"><i class="fa-solid fa-microchip"></i> Quantum vs. Normal PC</span>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <div class="p-3 rounded-4 border h-100 d-flex flex-column justify-content-between" style="background: var(--bg-subtle);">
+                                <div>
+                                    <div class="fw-bold text-dark mb-2" style="font-size: 1.15rem;"><i class="fa-solid fa-laptop me-1 text-secondary"></i> Normal PC (Bits)</div>
+                                    <p class="text-secondary mb-3" style="font-size: 1.02rem;">Uses bits (strictly <strong>0 OR 1</strong>). Checks 1 item after another slowly.</p>
+                                </div>
+                                <div class="p-3 rounded-4 bg-white border text-center">
+                                    <div class="d-grid gap-2 mb-2" style="grid-template-columns: repeat(3, 1fr);" id="classicalBoxAnim">
+                                        <div class="py-2 rounded-3 fw-bold mono-val bg-light border" style="font-size: 1.05rem;">#1</div>
+                                        <div class="py-2 rounded-3 fw-bold mono-val bg-light border" style="font-size: 1.05rem;">#2</div>
+                                        <div class="py-2 rounded-3 fw-bold mono-val bg-light border" style="font-size: 1.05rem;">#3</div>
+                                        <div class="py-2 rounded-3 fw-bold mono-val bg-light border" style="font-size: 1.05rem;">#4</div>
+                                        <div class="py-2 rounded-3 fw-bold mono-val bg-light border" style="font-size: 1.05rem;">#5</div>
+                                        <div class="py-2 rounded-3 fw-bold mono-val bg-light border" style="font-size: 1.05rem;">★6</div>
+                                    </div>
+                                    <div class="extra-small fw-bold text-danger mono-val" id="classicalScanNote">Checking #1 (1 by 1)...</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="p-3 rounded-4 border h-100 d-flex flex-column justify-content-between" style="background: var(--accent-highlight-soft); border-color: rgba(132,204,22,0.4) !important;">
+                                <div>
+                                    <div class="fw-bold text-dark mb-2" style="font-size: 1.15rem;"><i class="fa-solid fa-atom me-1 text-primary"></i> Quantum PC (Qubits)</div>
+                                    <p class="text-dark mb-3" style="font-size: 1.02rem;">Uses qubits (<strong>0 AND 1 together</strong>). Checks ALL items at once!</p>
+                                </div>
+                                <div class="p-3 rounded-4 bg-white border text-center" style="border-color: #0066FF !important;">
+                                    <div class="d-grid gap-2 mb-2" style="grid-template-columns: repeat(3, 1fr);" id="quantumBoxAnim">
+                                        <div class="py-2 rounded-3 fw-bold mono-val bg-primary text-white" style="font-size: 1.05rem;">#1</div>
+                                        <div class="py-2 rounded-3 fw-bold mono-val bg-primary text-white" style="font-size: 1.05rem;">#2</div>
+                                        <div class="py-2 rounded-3 fw-bold mono-val bg-primary text-white" style="font-size: 1.05rem;">#3</div>
+                                        <div class="py-2 rounded-3 fw-bold mono-val bg-primary text-white" style="font-size: 1.05rem;">#4</div>
+                                        <div class="py-2 rounded-3 fw-bold mono-val bg-primary text-white" style="font-size: 1.05rem;">#5</div>
+                                        <div class="py-2 rounded-3 fw-bold mono-val bg-success text-white" style="font-size: 1.05rem;">★6</div>
+                                    </div>
+                                    <div class="extra-small fw-bold text-primary mono-val" id="quantumScanNote">All 6 Checked Together -> ★6!</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. EASY-TO-UNDERSTAND COIN TOSS ANIMATION (NORMAL COIN vs SPINNING QUANTUM COIN) -->
+    <section class="studio-card mb-5">
+        <div class="row align-items-center g-3 mb-4">
+            <div class="col-lg-8">
+                <div class="sec-kicker">Easy Analogy &bull; Coin Toss Animation</div>
+                <h2 class="sec-title" style="font-size: clamp(1.8rem, 3vw, 2.35rem);">Normal Bit vs. Quantum Qubit: The Coin Toss</h2>
+                <p class="text-secondary mb-0" style="font-size: 1.12rem; max-width: 820px;">
+                    Think of a <strong>Coin Toss</strong>: A normal computer coin sits flat on a table&mdash;it can only be <strong>HEADS (1 / True)</strong> OR <strong>TAILS (0 / False)</strong>. A Quantum Qubit is a <strong>spinning coin in mid-air</strong>&mdash;it is BOTH <strong>0 AND 1 (01 / True &amp; False)</strong> at the exact same time!
+                </p>
+            </div>
+            <div class="col-lg-4 text-center">
+                <img src="{% static 'images/home_coin_superposition.jpg' %}" alt="Quantum Spinning Coin vs Classical Switch" class="img-fluid rounded-4 border w-100" style="max-height: 215px; object-fit: contain; background: #FFFFFF; border-color: #E4E4E7 !important;">
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Normal PC Coin (One side at a time) -->
+            <div class="col-lg-6">
+                <div class="p-4 rounded-4 border text-center h-100" style="background: var(--bg-subtle);">
+                    <div class="fw-bold mb-3" style="font-size: 1.15rem; color: var(--text-primary);">
+                        <i class="fa-solid fa-laptop text-danger me-2"></i>Normal PC (1 State at a Time: 1 OR 0)
+                    </div>
+                    <div class="d-flex justify-content-center align-items-center my-3">
+                        <div id="classicalCoin" class="rounded-circle d-flex flex-column align-items-center justify-content-center fw-extrabold shadow" style="width: 126px; height: 126px; background: #EF4444; color: #FFFFFF; font-family: var(--font-mono); font-size: 1.6rem; border: 5px solid #FCA5A5; transition: all 0.25s ease;">
+                            <span id="classicalCoinVal">1</span>
+                            <span id="classicalCoinSub" style="font-size: 0.78rem; font-weight: 700;">TRUE (HEADS)</span>
+                        </div>
+                    </div>
+                    <div class="fw-semibold text-secondary" style="font-size: 1rem;">
+                        Slowly flips: <span class="mono-val fw-bold text-dark">TRUE (1) &rarr; FALSE (0) &rarr; TRUE (1)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quantum Spinning Coin (0 and 1 together simultaneously) -->
+            <div class="col-lg-6">
+                <div class="p-4 rounded-4 border text-center h-100" style="background: var(--accent-primary-soft); border-color: var(--accent-primary) !important;">
+                    <div class="fw-bold mb-3" style="font-size: 1.15rem; color: var(--accent-primary);">
+                        <i class="fa-solid fa-atom me-2"></i>Quantum PC (Spinning Coin: 0 &amp; 1 Together!)
+                    </div>
+                    <div class="d-flex justify-content-center align-items-center my-3" style="perspective: 600px;">
+                        <div id="quantumCoin" class="rounded-circle d-flex flex-column align-items-center justify-content-center fw-extrabold shadow-lg" style="width: 126px; height: 126px; background: #0066FF; color: #FFFFFF; font-family: var(--font-mono); font-size: 1.55rem; border: 5px solid #84CC16; animation: spinQuantumCoin 1.2s linear infinite;">
+                            <span>0 | 1</span>
+                            <span style="font-size: 0.74rem; color: #D9F99D; font-weight: 700;">01 (BOTH!)</span>
+                        </div>
+                    </div>
+                    <div class="fw-bold" style="font-size: 1rem; color: var(--text-primary);">
+                        Holds <span class="mono-val text-primary">0, 1, and 01 (True &amp; False)</span> simultaneously in the same space!
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <style>
+        @keyframes spinQuantumCoin {
+            0% { transform: rotateY(0deg) scale(1); box-shadow: 0 0 18px rgba(0, 102, 255, 0.45); }
+            50% { transform: rotateY(180deg) scale(1.08); box-shadow: 0 0 30px rgba(132, 204, 22, 0.65); }
+            100% { transform: rotateY(360deg) scale(1); box-shadow: 0 0 18px rgba(0, 102, 255, 0.45); }
+        }
+    </style>
+
+    <!-- 4. RAT-PUZZLE MAZE ANIMATION (START TO END, MULTIPLE PATHS) -->
+    <section class="studio-card mb-5">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+            <div class="d-flex align-items-center gap-3">
+                <img src="{% static 'images/home_maze_parallel.jpg' %}" alt="Quantum Shortest Path Maze" class="rounded-4 border d-none d-sm-block flex-shrink-0" style="width: 120px; height: 120px; object-fit: cover; border-color: #E4E4E7 !important;">
+                <div>
+                    <div class="sec-kicker">Visual Proof</div>
+                    <h2 class="sec-title mb-1">Rat-Puzzle Maze: Sequential vs. All-Paths-At-Once</h2>
+                    <p class="text-secondary small mb-0">Normal PC tries one path at a time and backtracks on dead ends. Quantum explores all paths together and locks directly onto the winning route.</p>
+                </div>
+            </div>
+            <button type="button" class="btn-studio-primary magic-shimmer-btn" onclick="restartMazeDemo()">
+                <i class="fa-solid fa-rotate-right"></i> Replay Maze Animation
+            </button>
+        </div>
+
+        <div class="row g-4">
+            <!-- Normal PC Maze -->
+            <div class="col-lg-6">
+                <div class="maze-canvas-wrap">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="text-dark fw-bold small"><i class="fa-solid fa-laptop text-danger me-1"></i> Normal PC (1 Path at a Time)</span>
+                        <span class="badge bg-danger bg-opacity-10 text-danger mono-val" id="classicalMazeStatus">Testing Path 1...</span>
+                    </div>
+                    <canvas id="classicalMazeCanvas" height="240" class="w-100 rounded-3" style="display: block;"></canvas>
+                </div>
+            </div>
+
+            <!-- Quantum Maze -->
+            <div class="col-lg-6">
+                <div class="maze-canvas-wrap" style="border-color: #0066FF;">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="text-dark fw-bold small"><i class="fa-solid fa-atom text-primary me-1"></i> Quantum PC (All Paths Together)</span>
+                        <span class="badge bg-success bg-opacity-10 text-success mono-val" id="quantumMazeStatus">Wave Flood &rarr; Optimal!</span>
+                    </div>
+                    <canvas id="quantumMazeCanvas" height="240" class="w-100 rounded-3" style="display: block;"></canvas>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4B. WHY IS A QUANTUM COMPUTER ACTUALLY FAST? (NOT CPU/GPU — 3 QUANTUM SUPERPOWERS) -->
+    <section class="mb-5">
+        <div class="studio-card magic-border-beam mb-4">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-8">
+                    <div class="sec-kicker">The Real Secret</div>
+                    <h2 class="sec-title" style="font-size: clamp(1.8rem, 3vw, 2.4rem);">Why Is a Quantum Computer Actually Fast?</h2>
+                    <p class="text-dark mb-0" style="font-size: 1.12rem; line-height: 1.65;">
+                        <strong>No &mdash; it does NOT have a faster CPU or stronger GPU!</strong> A normal laptop CPU actually ticks faster for everyday apps. A quantum computer (<strong>QPU</strong>) is fast because it solves massive problems in <strong>far fewer steps</strong> using 3 quantum physics superpowers:
+                    </p>
+                </div>
+                <div class="col-lg-4 border-start ps-lg-4">
+                    <div class="text-center mb-3">
+                        <img src="{% static 'images/home_superpowers_wave.jpg' %}" alt="Entangled Qubits and Wave Interference" class="img-fluid rounded-4 w-100" style="max-height: 170px; object-fit: contain;">
+                    </div>
+                    <div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="fw-bold small text-secondary"><i class="fa-solid fa-microchip me-1" aria-hidden="true"></i> CPU / GPU</span>
+                            <span class="mono-val extra-small text-secondary fw-bold">1,000,000+ Steps</span>
+                        </div>
+                        <div class="progress mb-3" style="height: 8px;">
+                            <div class="progress-bar bg-secondary" style="width: 18%;"></div>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="fw-bold small text-primary"><i class="fa-solid fa-atom me-1" aria-hidden="true"></i> Quantum QPU</span>
+                            <span class="mono-val extra-small text-primary fw-bold">~3 Parallel Steps</span>
+                        </div>
+                        <div class="progress" style="height: 8px;">
+                            <div class="progress-bar" style="width: 100%; background: #0066FF;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3 Live Interactive Visualizations: Superposition, Entanglement, Wave Interference -->
+        <div class="row g-4">
+            <!-- 1. Superposition (2^N Answers Explorer) -->
+            <div class="col-lg-4">
+                <div class="studio-card h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <span class="studio-chip studio-chip-blue mb-2">1. Superposition</span>
+                        <h5 class="fw-bold mb-2">0 &amp; 1 Together (<span class="mono-val text-primary">2<sup>N</sup></span> Answers)</h5>
+                        <p class="text-secondary small mb-3">
+                            Drag the slider: every extra qubit <strong>doubles</strong> how many answers it can check at the exact same time!
+                        </p>
+                    </div>
+                    <div class="p-3 rounded-4 bg-dark text-light text-center">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="extra-small text-secondary fw-bold">NUMBER OF QUBITS:</span>
+                            <span class="badge bg-primary mono-val fs-6" id="superQubitLabel">4 Qubits</span>
+                        </div>
+                        <input type="range" id="superQubitSlider" min="1" max="50" value="4" class="form-range mb-3">
+                        <div class="extra-small text-secondary">POSSIBLE ANSWERS CHECKED AT ONCE:</div>
+                        <div class="fs-4 fw-extrabold mono-val text-info text-truncate" id="superStatesVal">16</div>
+                        <div class="extra-small text-success mt-1" id="superStatesSub">tries 16 answers at the same time</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Entanglement (Linked Telepathic Qubits Canvas) -->
+            <div class="col-lg-4">
+                <div class="studio-card h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <span class="studio-chip studio-chip-lime mb-2">2. Entanglement</span>
+                        <h5 class="fw-bold mb-2">Linked "Telepathic" Qubits</h5>
+                        <p class="text-secondary small mb-3">
+                            Changing Qubit A <strong>instantly mirrors</strong> on Qubit B together, updating whole groups in 1 step.
+                        </p>
+                    </div>
+                    <div class="p-2 rounded-4 bg-dark border border-secondary border-opacity-25">
+                        <canvas id="entangleVisCanvas" height="155" class="w-100 rounded-3" style="display: block;"></canvas>
+                        <div class="text-center extra-small mono-val text-info py-1" id="entangleVisNote">State: |00⟩ — Both Qubits Flip Together!</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Wave Interference (Cancel Wrong, Amplify Right) -->
+            <div class="col-lg-4">
+                <div class="studio-card h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <span class="studio-chip studio-chip-blue mb-2">3. Wave Interference</span>
+                        <h5 class="fw-bold mb-2">Wrong Cancels, Right Amplifies</h5>
+                        <p class="text-secondary small mb-3">
+                            Opposite waves <strong>cancel out wrong answers (0)</strong> while matching waves <strong>boost the right answer (~95%)</strong>!
+                        </p>
+                    </div>
+                    <div class="p-2 rounded-4 bg-dark border border-secondary border-opacity-25">
+                        <canvas id="interfereVisCanvas" height="155" class="w-100 rounded-3" style="display: block;"></canvas>
+                        <div class="d-flex justify-content-between px-2 py-1 extra-small mono-val">
+                            <span class="text-secondary">Wrong = 0%</span>
+                            <span class="text-primary fw-bold">Right = 95%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- What Machine & Parts Are Inside a Quantum Computer? -->
+        <div class="studio-card magic-dot-grid mt-4">
+            <div class="row align-items-center g-4 mb-3">
+                <div class="col-lg-8">
+                    <span class="studio-chip studio-chip-lime mb-2">Inside The Machine</span>
+                    <h4 class="fw-bold mb-1">What Machine Is Used &amp; What Parts Does It Have?</h4>
+                    <p class="text-secondary small mb-0">
+                        A Quantum Computer does <strong>not</strong> use a normal CPU, GPU, cooling fan, or RAM stick. It looks like a <strong>giant golden chandelier</strong> inside a super-cold tank.
+                    </p>
+                </div>
+                <div class="col-lg-4 text-center">
+                    <img src="{% static 'images/quantum_chandelier_inside.jpg' %}" alt="Inside a Quantum Computer Dilution Refrigerator" class="img-fluid rounded-4 border w-100" style="max-height: 240px; object-fit: contain; background: #FFFFFF; border-color: #E4E4E7 !important;">
+                </div>
+            </div>
+            <div class="row g-3 pt-3 border-top">
+                <div class="col-md-6 col-lg-3">
+                    <div class="h-100">
+                        <div class="fw-bold text-primary mb-1"><i class="fa-solid fa-snowflake me-1" aria-hidden="true"></i> 1. Giant Golden Fridge</div>
+                        <p class="small text-secondary mb-0">
+                            Called a <strong>Dilution Refrigerator</strong>. It cools the chip down to <strong>-273°C</strong> (colder than outer space) so heat does not ruin the calculation.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="h-100">
+                        <div class="fw-bold text-primary mb-1"><i class="fa-solid fa-microchip me-1" aria-hidden="true"></i> 2. Quantum Chip (QPU)</div>
+                        <p class="small text-secondary mb-0">
+                            A tiny chip at the very bottom holding <strong>Qubits</strong> (made of superconducting metal), instead of normal PC transistors.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="h-100">
+                        <div class="fw-bold text-primary mb-1"><i class="fa-solid fa-tower-broadcast me-1" aria-hidden="true"></i> 3. Microwave Wires &amp; Lasers</div>
+                        <p class="small text-secondary mb-0">
+                            Gold-plated copper tubes send tiny <strong>microwave pulses or lasers</strong> to flip qubits, instead of normal electricity.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="h-100">
+                        <div class="fw-bold text-primary mb-1"><i class="fa-solid fa-desktop me-1" aria-hidden="true"></i> 4. Normal Control PC</div>
+                        <p class="small text-secondary mb-0">
+                            A regular computer sits <strong>outside</strong> the tank to send your code in and read the final <code class="mono-val">0</code> or <code class="mono-val">1</code> answer back out.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. ADVANTAGES & DISADVANTAGES (TIMER ANIMATION + $ / ₹ COST) -->
+    <section class="mb-5">
+        <div class="mb-4">
+            <div class="sec-kicker">Trade-Offs</div>
+            <h2 class="sec-title">Advantages &amp; Disadvantages</h2>
+        </div>
+
+        <div class="row g-4">
+            <!-- Advantage: Live Speed Timer Animation -->
+            <div class="col-lg-6">
+                <div class="studio-card h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="studio-chip studio-chip-lime"><i class="fa-solid fa-bolt"></i> Advantage: Massive Speedup</span>
+                        <button type="button" class="btn-studio-ghost py-1 px-2 extra-small" onclick="restartTimerDemo()"><i class="fa-solid fa-play me-1"></i>Replay Timer</button>
+                    </div>
+                    <h5 class="fw-bold mb-2">Live Execution Time Comparison</h5>
+                    <p class="text-secondary small mb-4">Watch how the normal PC timer counts slowly while Quantum finishes in ~1.5 seconds.</p>
+
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <div class="p-3 rounded-4 border text-center" style="background: var(--bg-subtle);">
+                                <div class="extra-small fw-bold text-danger mb-1">NORMAL PC TIMER</div>
+                                <div class="display-5 fw-bold mono-val text-danger" id="classicalTimerVal">0s</div>
+                                <div class="extra-small text-secondary mt-1" id="classicalTimerNote">Counting slowly...</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 rounded-4 border text-center" style="background: var(--accent-primary-soft); border-color: rgba(0,102,255,0.25) !important;">
+                                <div class="extra-small fw-bold text-primary mb-1">QUANTUM PC TIMER</div>
+                                <div class="display-5 fw-bold mono-val text-primary" id="quantumTimerVal">0.0s</div>
+                                <div class="extra-small text-success fw-bold mt-1" id="quantumTimerNote">Solved in 1.5s!</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Disadvantage: Cost in $ Dollar & ₹ Rupee -->
+            <div class="col-lg-6">
+                <div class="studio-card h-100">
+                    <div class="mb-3">
+                        <span class="studio-chip" style="background: var(--bg-muted); color: var(--text-secondary); border-color: var(--border-color);"><i class="fa-solid fa-dollar-sign"></i> Disadvantage: Very High Hardware Cost</span>
+                    </div>
+                    <h5 class="fw-bold mb-2">Price &amp; Cost Differentiator ($ &amp; &#8377;)</h5>
+                    <p class="text-secondary small mb-3">Real quantum hardware requires dilution refrigerators cooled colder than outer space, making direct QPU time expensive:</p>
+
+                    <div class="table-responsive">
+                        <table class="studio-table">
+                            <thead>
+                                <tr>
+                                    <th>Resource</th>
+                                    <th>USD ($)</th>
+                                    <th>INR (&#8377;)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="mono-val">
+                                <tr>
+                                    <td class="fw-bold font-sans">Normal Cloud PC</td>
+                                    <td class="text-success">$0.05 / hr</td>
+                                    <td class="text-success">&#8377;4 / hr</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold font-sans">IBM Quantum QPU</td>
+                                    <td class="text-secondary fw-semibold">$1.60 / sec ($5,760/hr)</td>
+                                    <td class="text-secondary fw-semibold">&#8377;135 / sec (&#8377;4.8L/hr)</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold font-sans">Owning a Quantum Machine</td>
+                                    <td class="text-secondary fw-semibold">$10M &ndash; $15M</td>
+                                    <td class="text-secondary fw-semibold">&#8377;85 Cr &ndash; &#8377;125 Cr</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. HOW TO EARN MONEY & PRICING SCHEME -->
+    <section class="studio-card mb-5">
+        <div class="sec-kicker">Business &amp; Monetization</div>
+        <h2 class="sec-title">How to Earn Money &amp; Pricing Scheme</h2>
+        <p class="text-secondary small mb-4">Because real quantum hardware is costly, QubitAI lets researchers test and optimize circuits on local simulators first, and monetizes via SaaS plans and enterprise APIs.</p>
+
+        <div class="row g-4 mb-4">
+            <div class="col-md-4">
+                <div class="p-3 rounded-4 border h-100" style="background: var(--bg-subtle);">
+                    <div class="fw-bold mb-1"><i class="fa-solid fa-crown text-primary me-1"></i> Free Tier</div>
+                    <div class="fs-4 fw-bold mono-val mb-2">$0 <span class="fs-6 text-secondary">/ &#8377;0</span></div>
+                    <p class="extra-small text-secondary mb-0">AI Copilot circuit synthesis + local AER simulator up to 1,024 shots for students &amp; learning.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-3 rounded-4 border h-100" style="background: var(--accent-primary-soft); border-color: var(--accent-primary) !important;">
+                    <div class="fw-bold text-primary mb-1"><i class="fa-solid fa-bolt me-1"></i> Pro Researcher</div>
+                    <div class="fs-4 fw-bold mono-val mb-2">$29/mo <span class="fs-6 text-secondary">/ &#8377;2,499/mo</span></div>
+                    <p class="extra-small text-dark mb-0">Unlimited AI prompts, Level-3 circuit depth optimizer (saves costly QPU seconds), and 8,192-shot noise labs.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-3 rounded-4 border h-100" style="background: var(--bg-subtle);">
+                    <div class="fw-bold mb-1"><i class="fa-solid fa-building text-primary me-1"></i> Enterprise &amp; API</div>
+                    <div class="fs-4 fw-bold mono-val mb-2">$299/mo <span class="fs-6 text-secondary">/ &#8377;24,999/mo</span></div>
+                    <p class="extra-small text-secondary mb-0">Custom drug discovery (VQE), finance &amp; route optimization (QAOA) APIs, and university lab licenses.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. HOW TO RUN THIS CODE (OFFICIAL IBM, GOOGLE, AMAZON, IONQ LOGOS) -->
+    <section class="mb-4">
+        <div class="text-center mb-4">
+            <div class="sec-kicker">Cloud Execution</div>
+            <h2 class="sec-title">How to Run This Code on Real Quantum Hardware</h2>
+            <p class="text-secondary fs-6 mx-auto" style="max-width: 780px;">
+                You do <strong>not</strong> need to buy a million-dollar quantum computer. QubitAI generates standard Qiskit code that you can submit to cloud quantum supercomputers like IBM, Google, Amazon, and IonQ.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <!-- IBM Quantum Logo Card -->
+            <div class="col-6 col-lg-3">
+                <div class="provider-card magic-border-beam d-flex flex-column align-items-center justify-content-center">
+                    <div class="d-flex align-items-center justify-content-center mb-3" style="height: 52px;">
+                        <img src="{% static 'images/logo_ibm.png' %}" alt="IBM Quantum" style="max-height: 44px; max-width: 140px; object-fit: contain;">
+                    </div>
+                    <h5 class="fw-bold mb-1">IBM Quantum</h5>
+                    <p class="small text-secondary mb-0">Run Qiskit 1.0 code directly on 127-qubit IBM Eagle &amp; Brisbane processors.</p>
+                </div>
+            </div>
+
+            <!-- Google Quantum AI Logo Card -->
+            <div class="col-6 col-lg-3">
+                <div class="provider-card magic-border-beam d-flex flex-column align-items-center justify-content-center">
+                    <div class="d-flex align-items-center justify-content-center mb-3" style="height: 52px;">
+                        <img src="{% static 'images/logo_google.png' %}" alt="Google Quantum AI" style="max-height: 44px; max-width: 150px; object-fit: contain;">
+                    </div>
+                    <h5 class="fw-bold mb-1">Google Quantum AI</h5>
+                    <p class="small text-secondary mb-0">Cloud superconducting processors (Sycamore &amp; Willow) for quantum research.</p>
+                </div>
+            </div>
+
+            <!-- Amazon Braket -->
+            <div class="col-6 col-lg-3">
+                <div class="provider-card magic-border-beam d-flex flex-column align-items-center justify-content-center">
+                    <div class="d-flex align-items-center justify-content-center mb-3" style="height: 52px;">
+                        <img src="{% static 'images/logo_amazon.png' %}" alt="Amazon Braket" style="max-height: 44px; max-width: 150px; object-fit: contain;">
+                    </div>
+                    <h5 class="fw-bold mb-1">Amazon Braket</h5>
+                    <p class="small text-secondary mb-0">Pay-per-shot cloud access to gate-based QPUs and simulators.</p>
+                </div>
+            </div>
+
+            <!-- IonQ -->
+            <div class="col-6 col-lg-3">
+                <div class="provider-card magic-border-beam d-flex flex-column align-items-center justify-content-center">
+                    <div class="d-flex align-items-center justify-content-center mb-3" style="height: 52px;">
+                        <img src="{% static 'images/logo_ionq.png' %}" alt="IonQ" style="max-height: 44px; max-width: 150px; object-fit: contain;">
+                    </div>
+                    <h5 class="fw-bold mb-1">IonQ Aria</h5>
+                    <p class="small text-secondary mb-0">Trapped-ion quantum computers with high all-to-all qubit connectivity.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+<!-- 8. CLEAN WHITE FOOTER -->
+<footer class="py-4 border-top text-center text-secondary small" style="background: #FFFFFF; border-color: #E4E4E7 !important;">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div><strong style="color: #0066FF;">QubitAI</strong> &ndash; Generative AI-Powered Quantum Assistance System &bull; &copy; 2026</div>
+        <div class="d-flex gap-3">
+            <a href="/assistant/chat/" class="text-secondary text-decoration-none fw-semibold">AI Copilot</a>
+            <a href="/simulator/" class="text-secondary text-decoration-none fw-semibold">Simulator</a>
+            <a href="/dashboard/" class="text-secondary text-decoration-none fw-semibold">Workspace</a>
+            <a href="/accounts/login/" class="text-primary text-decoration-none fw-semibold">Sign In</a>
+        </div>
+    </div>
+</footer>
+
+<script>
+// 1. REAL GRID RAT-PUZZLE MAZE ANIMATION (Matching uploaded maze: Start -> End)
+let mazeAnimId = null;
+function restartMazeDemo() {
+    if (mazeAnimId) cancelAnimationFrame(mazeAnimId);
+    const cCanvas = document.getElementById('classicalMazeCanvas');
+    const qCanvas = document.getElementById('quantumMazeCanvas');
+    if (!cCanvas || !qCanvas) return;
+
+    const cCtx = cCanvas.getContext('2d');
+    const qCtx = qCanvas.getContext('2d');
+    cCanvas.width = cCanvas.parentElement.clientWidth - 32;
+    qCanvas.width = qCanvas.parentElement.clientWidth - 32;
+
+    const W = cCanvas.width, H = cCanvas.height;
+    const cols = 8, rows = 6;
+    const padX = 36, padY = 16;
+    const cellW = (W - padX * 2) / cols;
+    const cellH = (H - padY * 2) / rows;
+
+    // 8x6 Grid Maze Walls: [top, right, bottom, left]
+    // Entrance at (0,0) left, Exit at (7,5) right
+    const grid = [
+        // Row 0
+        [[1,0,1,0],[1,0,0,0],[1,1,0,0],[1,0,1,1],[1,0,0,0],[1,1,0,0],[1,0,1,1],[1,1,0,0]],
+        // Row 1
+        [[1,1,0,1],[0,1,0,1],[0,0,1,1],[1,0,0,0],[0,1,1,0],[0,0,1,1],[1,0,0,0],[0,1,1,0]],
+        // Row 2
+        [[0,0,1,1],[0,1,1,0],[1,0,0,1],[0,1,1,0],[1,0,0,1],[1,1,0,0],[0,0,1,1],[1,1,0,0]],
+        // Row 3
+        [[1,0,0,1],[1,1,0,0],[0,0,1,1],[1,0,0,1],[0,1,1,0],[0,0,1,1],[1,1,0,0],[0,1,1,1]],
+        // Row 4
+        [[0,1,0,1],[0,0,1,1],[1,0,0,0],[0,1,1,0],[1,0,0,1],[1,0,1,0],[0,1,0,0],[1,1,0,1]],
+        // Row 5
+        [[0,0,1,1],[1,0,1,0],[0,1,1,0],[1,0,1,1],[0,0,1,0],[1,0,1,0],[0,0,1,0],[0,0,1,0]]
+    ];
+
+    function cellCenter(c, r) {
+        return { x: padX + (c + 0.5) * cellW, y: padY + (r + 0.5) * cellH };
+    }
+
+    // 4 clear paths in the maze:
+    // Path 0 (Dead end top-right), Path 1 (Dead end mid), Path 2 (Dead end bottom-left), Path 3 (WINNING PATH)
+    const cPaths = [
+        [[0,0],[1,0],[2,0],[2,1],[3,1],[4,1],[4,0],[5,0]], // Path 1 -> FAIL
+        [[0,0],[1,0],[2,0],[2,1],[3,1],[3,2],[2,2],[2,3],[1,3],[1,2],[0,2]], // Path 2 -> FAIL
+        [[0,0],[1,0],[2,0],[2,1],[3,1],[3,2],[2,2],[2,3],[1,3],[0,3],[0,4],[0,5],[1,5],[2,5]], // Path 3 -> FAIL
+        [[0,0],[1,0],[2,0],[2,1],[3,1],[3,2],[2,2],[2,3],[2,4],[3,4],[4,4],[4,5],[5,5],[6,5],[7,5]] // Path 4 -> WIN!
+    ];
+
+    function drawGridMaze(ctx) {
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.strokeStyle = '#0F172A';
+        ctx.lineWidth = 2.5;
+        ctx.lineCap = 'square';
+
+        for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+                const x = padX + c * cellW;
+                const y = padY + r * cellH;
+                const [t, ri, b, l] = grid[r][c];
+                ctx.beginPath();
+                if (t) { ctx.moveTo(x, y); ctx.lineTo(x + cellW, y); }
+                if (ri) { ctx.moveTo(x + cellW, y); ctx.lineTo(x + cellW, y + cellH); }
+                if (b) { ctx.moveTo(x, y + cellH); ctx.lineTo(x + cellW, y + cellH); }
+                if (l) { ctx.moveTo(x, y); ctx.lineTo(x, y + cellH); }
+                ctx.stroke();
+            }
+        }
+
+        // Red Start Arrow (Top-Left) & Red End Arrow (Bottom-Right)
+        const sY = padY + cellH * 0.5;
+        ctx.fillStyle = '#EF4444';
+        ctx.font = 'bold 18px Inter, sans-serif';
+        ctx.fillText('→', 8, sY + 6);
+
+        const eY = padY + (rows - 0.5) * cellH;
+        ctx.fillText('→', W - 28, eY + 6);
+    }
+
+    function drawFailMark(ctx, cell) {
+        const pt = cellCenter(cell[0], cell[1]);
+        ctx.fillStyle = '#EF4444';
+        ctx.font = 'bold 14px Inter, sans-serif';
+        ctx.fillText('✖', pt.x - 6, pt.y + 5);
+    }
+
+    let frame = 0;
+    const cStatus = document.getElementById('classicalMazeStatus');
+    const qStatus = document.getElementById('quantumMazeStatus');
+
+    function step() {
+        frame += 0.009;
+        drawGridMaze(cCtx);
+        drawGridMaze(qCtx);
+
+        // 1. Classical PC: tries Path 1 (0..1) FAIL -> Path 2 (1..2) FAIL -> Path 3 (2..3) FAIL -> Path 4 (3..4) WIN
+        const cTotalPhase = Math.min(3.99, frame * 1.1);
+        const activePathIdx = Math.floor(cTotalPhase);
+        const pathProgress = cTotalPhase - activePathIdx;
+
+        // Draw previously failed paths with faded red + ✖ FAIL marker
+        for (let p = 0; p < activePathIdx; p++) {
+            const failed = cPaths[p];
+            cCtx.beginPath();
+            cCtx.strokeStyle = 'rgba(239, 68, 68, 0.30)';
+            cCtx.lineWidth = 3.5;
+            cCtx.lineJoin = 'round';
+            failed.forEach((cell, idx) => {
+                const pt = cellCenter(cell[0], cell[1]);
+                if (idx === 0) cCtx.moveTo(pt.x, pt.y);
+                else cCtx.lineTo(pt.x, pt.y);
+            });
+            cCtx.stroke();
+            drawFailMark(cCtx, failed[failed.length - 1]);
+        }
+
+        // Draw current path being attempted
+        const curPath = cPaths[activePathIdx];
+        const curCount = Math.min(curPath.length, Math.floor(pathProgress * curPath.length) + 1);
+        const isWinAttempt = activePathIdx === 3;
+        cCtx.beginPath();
+        cCtx.strokeStyle = isWinAttempt ? '#10B981' : '#EF4444';
+        cCtx.lineWidth = 4.5;
+        cCtx.lineJoin = 'round';
+        cCtx.lineCap = 'round';
+        for (let i = 0; i < curCount; i++) {
+            const pt = cellCenter(curPath[i][0], curPath[i][1]);
+            if (i === 0) cCtx.moveTo(pt.x, pt.y);
+            else cCtx.lineTo(pt.x, pt.y);
+        }
+        cCtx.stroke();
+        const cHead = cellCenter(curPath[curCount - 1][0], curPath[curCount - 1][1]);
+        cCtx.fillStyle = isWinAttempt ? '#10B981' : '#EF4444';
+        cCtx.beginPath(); cCtx.arc(cHead.x, cHead.y, 6, 0, Math.PI * 2); cCtx.fill();
+
+        if (cStatus) {
+            if (activePathIdx < 3) {
+                cStatus.textContent = pathProgress > 0.85 ? `Path ${activePathIdx + 1} FAILED! Trying next...` : `Trying Path ${activePathIdx + 1}...`;
+            } else {
+                cStatus.textContent = pathProgress > 0.92 ? 'Found End (After 3 Fails!)' : 'Trying Path 4...';
+            }
+        }
+
+        // 2. Quantum PC: floods ALL 4 paths simultaneously and solves FAST!
+        const qT = Math.min(1.0, frame * 1.9);
+        cPaths.forEach((branch, bIdx) => {
+            const isWin = bIdx === 3;
+            const bCount = Math.min(branch.length, Math.floor(qT * branch.length) + 1);
+            qCtx.beginPath();
+            qCtx.strokeStyle = (qT > 0.90 && isWin) ? '#10B981' : (qT > 0.90 ? 'rgba(0, 102, 255, 0.22)' : '#0066FF');
+            qCtx.lineWidth = (qT > 0.90 && isWin) ? 5.5 : 3.5;
+            qCtx.lineJoin = 'round';
+            qCtx.lineCap = 'round';
+            for (let i = 0; i < bCount; i++) {
+                const pt = cellCenter(branch[i][0], branch[i][1]);
+                if (i === 0) qCtx.moveTo(pt.x, pt.y);
+                else qCtx.lineTo(pt.x, pt.y);
+            }
+            qCtx.stroke();
+            const qHead = cellCenter(branch[bCount - 1][0], branch[bCount - 1][1]);
+            qCtx.fillStyle = (qT > 0.90 && isWin) ? '#10B981' : '#0066FF';
+            qCtx.beginPath(); qCtx.arc(qHead.x, qHead.y, isWin ? 6.5 : 4.5, 0, Math.PI * 2); qCtx.fill();
+        });
+
+        if (qStatus) {
+            qStatus.textContent = qT >= 0.95 ? '✓ All Paths Explored -> Solved Fast!' : 'Moving Through All Paths at Once...';
+        }
+
+        if (frame < 4.3) {
+            mazeAnimId = requestAnimationFrame(step);
+        } else {
+            // Auto-loop smoothly after a brief pause
+            setTimeout(() => { restartMazeDemo(); }, 1800);
+        }
+    }
+    mazeAnimId = requestAnimationFrame(step);
+}
+
+// 2. LIVE TIMER ANIMATION (Normal: 0, 1, 2, 3... | Quantum: 1.5s DONE)
+let timerInterval = null;
+function restartTimerDemo() {
+    if (timerInterval) clearInterval(timerInterval);
+    let cSec = 0;
+    let qDone = false;
+    const cEl = document.getElementById('classicalTimerVal');
+    const qEl = document.getElementById('quantumTimerVal');
+    const cNote = document.getElementById('classicalTimerNote');
+    const qNote = document.getElementById('quantumTimerNote');
+    if (!cEl || !qEl) return;
+
+    cEl.textContent = '0s';
+    qEl.textContent = '0.0s';
+    cNote.textContent = 'Searching one by one...';
+    qNote.textContent = 'Running in superposition...';
+
+    let ticks = 0;
+    timerInterval = setInterval(() => {
+        ticks++;
+        if (!qDone) {
+            const qt = (ticks * 0.3).toFixed(1);
+            if (parseFloat(qt) >= 1.5) {
+                qEl.textContent = '1.5s';
+                qNote.textContent = 'DONE! (Solution Found)';
+                qDone = true;
+            } else {
+                qEl.textContent = qt + 's';
+            }
+        }
+        if (ticks % 3 === 0) {
+            cSec++;
+            cEl.textContent = cSec + 's';
+            if (cSec >= 12) {
+                cNote.textContent = 'Still searching...';
+                clearInterval(timerInterval);
+            }
+        }
+    }, 320);
+}
+
+// 3. COIN TOSS & CORE CONCEPTS ANIMATIONS
+function startConceptAnimations() {
+    // Classical Coin flips 1 (TRUE/HEADS) -> 0 (FALSE/TAILS) one at a time
+    let coinState = true;
+    const cCoin = document.getElementById('classicalCoin');
+    const cVal = document.getElementById('classicalCoinVal');
+    const cSub = document.getElementById('classicalCoinSub');
+    if (cCoin && cVal && cSub) {
+        setInterval(() => {
+            coinState = !coinState;
+            cCoin.style.transform = 'rotateX(90deg)';
+            setTimeout(() => {
+                if (coinState) {
+                    cVal.textContent = '1';
+                    cSub.textContent = 'TRUE (HEADS)';
+                    cCoin.style.background = '#10B981';
+                    cCoin.style.borderColor = '#6EE7B7';
+                } else {
+                    cVal.textContent = '0';
+                    cSub.textContent = 'FALSE (TAILS)';
+                    cCoin.style.background = '#EF4444';
+                    cCoin.style.borderColor = '#FCA5A5';
+                }
+                cCoin.style.transform = 'rotateX(0deg)';
+            }, 150);
+        }, 1200);
+    }
+
+    // Sequential vs Parallel 6-item grid scanner
+    let boxIdx = 0;
+    const cBoxes = document.querySelectorAll('#classicalBoxAnim > div');
+    const qBoxes = document.querySelectorAll('#quantumBoxAnim > div');
+    const cNote = document.getElementById('classicalScanNote');
+    const qNote = document.getElementById('quantumScanNote');
+    if (cBoxes.length && qBoxes.length) {
+        setInterval(() => {
+            cBoxes.forEach((b, i) => {
+                if (i === boxIdx) {
+                    b.className = i === 5 ? 'py-2 rounded-3 fw-bold mono-val bg-success text-white shadow-sm' : 'py-2 rounded-3 fw-bold mono-val bg-danger text-white shadow-sm';
+                } else {
+                    b.className = 'py-2 rounded-3 fw-bold mono-val bg-light border text-secondary';
+                }
+            });
+            if (cNote) {
+                cNote.textContent = boxIdx === 5 ? 'Found ★6 on Step 6 (Slow!)' : `Checking #${boxIdx + 1} (1 by 1)...`;
+                cNote.className = boxIdx === 5 ? 'extra-small fw-bold text-success mono-val' : 'extra-small fw-bold text-danger mono-val';
+            }
+            boxIdx = (boxIdx + 1) % cBoxes.length;
+
+            const pulseAll = boxIdx % 2 === 0;
+            qBoxes.forEach((b, i) => {
+                if (i === 5) {
+                    b.className = 'py-2 rounded-3 fw-bold mono-val bg-success text-white shadow';
+                } else {
+                    b.className = pulseAll ? 'py-2 rounded-3 fw-bold mono-val bg-primary text-white' : 'py-2 rounded-3 fw-bold mono-val bg-info text-dark';
+                }
+            });
+            if (qNote) qNote.textContent = 'All 6 Checked Together -> ★6 in 1 Step!';
+        }, 700);
+    }
+
+    // AI vs Non-AI live terminal animation
+    const aiDemos = [
+        { p: '> "Find 1 in 1,000,000"', c: 'qc = QuantumCircuit(2)<br>qc.h([0,1]); qc.cz(0,1)', s: '✓ Grover Circuit Ready', ns: 'Checking fixed rules...', nr: '✖ ERROR: Unknown Command' },
+        { p: '> "Telepathic Twins"', c: 'qc = QuantumCircuit(2)<br>qc.h(0); qc.cx(0,1)', s: '✓ Bell State Ready', ns: 'Exact keyword missing...', nr: '✖ ERROR: Manual Code Needed' },
+        { p: '> "Cancer Drug VQE"', c: 'qc = QuantumCircuit(2)<br>qc.ry(0.23,1); qc.cx(1,0)', s: '✓ Molecule Ansatz Ready', ns: 'No rule found...', nr: '✖ ERROR: Cannot Adapt' }
+    ];
+    let msgIdx = 0;
+    const gP = document.getElementById('genAiPromptTxt');
+    const gC = document.getElementById('genAiCodeTxt');
+    const gS = document.getElementById('genAiStatusTxt');
+    const nS = document.getElementById('nonAiStepTxt');
+    const nR = document.getElementById('nonAiResultTxt');
+    if (gP && gC && gS && nS && nR) {
+        setInterval(() => {
+            msgIdx = (msgIdx + 1) % aiDemos.length;
+            const d = aiDemos[msgIdx];
+            gP.textContent = d.p;
+            gC.innerHTML = d.c;
+            gS.textContent = d.s;
+            nS.textContent = d.ns;
+            nR.textContent = d.nr;
+        }, 2200);
+    }
+}
+
+function startQuantumSuperpowerVisuals() {
+    // 1. Superposition 2^N Slider
+    const slider = document.getElementById('superQubitSlider');
+    const qLabel = document.getElementById('superQubitLabel');
+    const sVal = document.getElementById('superStatesVal');
+    const sSub = document.getElementById('superStatesSub');
+
+    if (slider && qLabel && sVal && sSub) {
+        const updateSuperposition = () => {
+            const n = parseInt(slider.value, 10) || 1;
+            const states = Math.pow(2, n);
+            qLabel.textContent = `${n} Qubit${n > 1 ? 's' : ''}`;
+            sVal.textContent = states.toLocaleString('en-US');
+            if (n <= 4) {
+                sSub.textContent = `tries ${states} answers at the same time`;
+            } else if (n <= 15) {
+                sSub.textContent = `checks ${states.toLocaleString('en-US')} answers in 1 go`;
+            } else if (n <= 30) {
+                sSub.textContent = `tries millions of answers at the exact same time`;
+            } else {
+                sSub.textContent = `more answers at once than a normal PC can even count`;
+            }
+        };
+        slider.addEventListener('input', updateSuperposition);
+        updateSuperposition();
+    }
+
+    // 2. Entanglement Canvas (Qubit A & Qubit B linked by energy beam, flipping |00⟩ <-> |11⟩)
+    const entCanvas = document.getElementById('entangleVisCanvas');
+    const entNote = document.getElementById('entangleVisNote');
+    if (entCanvas && entCanvas.getContext) {
+        const ctx = entCanvas.getContext('2d');
+        let lastFlip = 0;
+        let isOne = false;
+
+        const drawEntanglement = (ts) => {
+            const w = (entCanvas.parentElement ? entCanvas.parentElement.clientWidth - 24 : 320) || 320;
+            if (entCanvas.width !== w) entCanvas.width = w;
+            const h = entCanvas.height;
+
+            if (ts - lastFlip > 1500) {
+                isOne = !isOne;
+                lastFlip = ts;
+                if (entNote) {
+                    entNote.textContent = isOne
+                        ? 'A flipped to 1 -> B instantly became 1! |11⟩'
+                        : 'A flipped to 0 -> B instantly became 0! |00⟩';
+                }
+            }
+
+            ctx.clearRect(0, 0, w, h);
+
+            const leftX = Math.max(54, w * 0.22);
+            const rightX = Math.min(w - 54, w * 0.78);
+            const cy = h / 2;
+
+            // Energy beam connecting Qubit A and Qubit B
+            const pulse = 0.5 + 0.5 * Math.sin(ts * 0.008);
+            const grad = ctx.createLinearGradient(leftX, cy, rightX, cy);
+            grad.addColorStop(0, isOne ? '#84CC16' : '#0066FF');
+            grad.addColorStop(0.5, '#38BDF8');
+            grad.addColorStop(1, isOne ? '#84CC16' : '#0066FF');
+
+            ctx.save();
+            ctx.beginPath();
+            for (let x = leftX; x <= rightX; x += 4) {
+                const norm = (x - leftX) / Math.max(1, rightX - leftX);
+                const y = cy + Math.sin(norm * Math.PI * 4 - ts * 0.01) * (6 + pulse * 4) * Math.sin(norm * Math.PI);
+                if (x === leftX) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.strokeStyle = grad;
+            ctx.lineWidth = 3 + pulse * 2;
+            ctx.shadowColor = isOne ? 'rgba(132, 204, 22, 0.55)' : 'rgba(0, 102, 255, 0.55)';
+            ctx.shadowBlur = 10;
+            ctx.stroke();
+            ctx.restore();
+
+            // Draw Qubit Nodes
+            const drawQubit = (x, label) => {
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(x, cy, 28 + pulse * 2.5, 0, Math.PI * 2);
+                ctx.fillStyle = isOne ? 'rgba(132, 204, 22, 0.14)' : 'rgba(0, 102, 255, 0.12)';
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.arc(x, cy, 22, 0, Math.PI * 2);
+                ctx.fillStyle = isOne ? '#84CC16' : '#0066FF';
+                ctx.fill();
+
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = '800 16px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(isOne ? '|1⟩' : '|0⟩', x, cy);
+
+                ctx.fillStyle = '#475569';
+                ctx.font = '700 11px "Plus Jakarta Sans", sans-serif';
+                ctx.fillText(label, x, cy + 38);
+                ctx.restore();
+            };
+
+            drawQubit(leftX, 'Qubit A');
+            drawQubit(rightX, 'Qubit B');
+
+            requestAnimationFrame(drawEntanglement);
+        };
+        requestAnimationFrame(drawEntanglement);
+    }
+
+    // 3. Wave Interference Canvas (Destructive Wrong=0 vs Constructive Right=95%)
+    const intCanvas = document.getElementById('interfereVisCanvas');
+    if (intCanvas && intCanvas.getContext) {
+        const ctx = intCanvas.getContext('2d');
+
+        const drawInterference = (ts) => {
+            const w = (intCanvas.parentElement ? intCanvas.parentElement.clientWidth - 24 : 320) || 320;
+            if (intCanvas.width !== w) intCanvas.width = w;
+            const h = intCanvas.height;
+            ctx.clearRect(0, 0, w, h);
+
+            const midX = w / 2;
+            const cy = h * 0.56;
+            const phase = ts * 0.004;
+
+            // Center divider
+            ctx.strokeStyle = '#E2E8F0';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(midX, 14);
+            ctx.lineTo(midX, h - 14);
+            ctx.stroke();
+
+            // Left: Destructive interference (opposite waves cancel to flat 0)
+            const leftStart = 14;
+            const leftEnd = midX - 14;
+            const drawWave = (x0, x1, amp, ph, color, lw, dash = []) => {
+                ctx.save();
+                ctx.setLineDash(dash);
+                ctx.beginPath();
+                for (let x = x0; x <= x1; x += 3) {
+                    const norm = (x - x0) / Math.max(1, x1 - x0);
+                    const y = cy + Math.sin(norm * Math.PI * 3 + ph) * amp;
+                    if (x === x0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.strokeStyle = color;
+                ctx.lineWidth = lw;
+                ctx.stroke();
+                ctx.restore();
+            };
+
+            drawWave(leftStart, leftEnd, 18, phase, 'rgba(239, 68, 68, 0.35)', 1.5, [4, 3]);
+            drawWave(leftStart, leftEnd, 18, phase + Math.PI, 'rgba(239, 68, 68, 0.35)', 1.5, [4, 3]);
+            // Flat canceled result
+            drawWave(leftStart, leftEnd, 0, 0, '#EF4444', 3);
+
+            // Right: Constructive interference (in-phase waves amplify to 95%)
+            const rightStart = midX + 14;
+            const rightEnd = w - 14;
+            drawWave(rightStart, rightEnd, 14, phase, 'rgba(132, 204, 22, 0.45)', 1.5, [4, 3]);
+            drawWave(rightStart, rightEnd, 14, phase, 'rgba(0, 102, 255, 0.45)', 1.5, [4, 3]);
+            drawWave(rightStart, rightEnd, 30, phase, '#0066FF', 3.2);
+
+            // Labels
+            ctx.font = '800 11px "Plus Jakarta Sans", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#DC2626';
+            ctx.fillText('Wrong = 0% (Canceled)', (leftStart + leftEnd) / 2, 22);
+            ctx.fillStyle = '#0066FF';
+            ctx.fillText('Right = 95% (Boosted)', (rightStart + rightEnd) / 2, 22);
+
+            requestAnimationFrame(drawInterference);
+        };
+        requestAnimationFrame(drawInterference);
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    restartMazeDemo();
+    restartTimerDemo();
+    startConceptAnimations();
+    startQuantumSuperpowerVisuals();
+});
+</script>
+{% endblock %}

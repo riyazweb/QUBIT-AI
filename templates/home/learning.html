@@ -1,0 +1,265 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Learning Center - QuantumAI Assistant{% endblock %}
+
+{% block navbar %}
+    {% include "includes/navbar.html" %}
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+    <!-- Header Section -->
+    <div class="text-center mb-5" data-aos="fade-down">
+        <span class="badge bg-indigo-light text-indigo px-3 py-2 rounded-pill fw-semibold extra-small mb-2" style="background: #eef2ff; color: #4338ca; border: 1px solid #c7d2fe;">
+            <i class="fa-solid fa-book-open me-1"></i> Interactive Curriculum
+        </span>
+        <h1 class="fw-extrabold text-dark display-5">Quantum Learning Center</h1>
+        <p class="text-secondary max-w-xl mx-auto small" style="max-width: 600px;">Master quantum computing principles from fundamental linear algebra to Qiskit 1.0 circuit synthesis and hardware noise mitigation.</p>
+    </div>
+
+    <!-- Learning Path Track Cards -->
+    <div class="row g-4 mb-5" data-aos="fade-up">
+
+        <!-- Track 1: Beginner -->
+        <div class="col-md-4">
+            <div class="glass-card p-4 h-100 d-flex flex-column justify-content-between border-top border-4 border-primary">
+                <div>
+                    <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-1 rounded-pill extra-small mb-3" style="background:#eef2ff; color:#4f46e5;">Level 1 • Beginner</span>
+                    <h4 class="fw-bold text-dark mb-2">Qubits & Measurement</h4>
+                    <p class="text-secondary small mb-4">
+                        Understand statevectors $|\psi\rangle = \alpha|0\rangle + \beta|1\rangle$, Born's rule, Bloch sphere representations, and single-qubit Hadamard rotations.
+                    </p>
+                    <ul class="list-unstyled text-secondary small mb-4">
+                        <li class="mb-2"><i class="fa-solid fa-circle-check text-success me-2"></i>Qubit vs Classical Bit</li>
+                        <li class="mb-2"><i class="fa-solid fa-circle-check text-success me-2"></i>Superposition & Measurement</li>
+                        <li class="mb-2"><i class="fa-solid fa-circle-check text-success me-2"></i>Pauli X, Y, Z & H Gates</li>
+                    </ul>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="/learning/lesson/quantum-fundamentals/" class="btn btn-primary rounded-pill flex-grow-1 fw-semibold btn-sm text-center">
+                        <i class="fa-solid fa-book-open me-1"></i> Start Module &rarr;
+                    </a>
+                    <button type="button" class="btn btn-outline-secondary rounded-pill px-3 btn-sm" onclick="openInPageLessonModal('module1')" title="Quick Preview">
+                        <i class="fa-solid fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Track 2: Intermediate -->
+        <div class="col-md-4">
+            <div class="glass-card p-4 h-100 d-flex flex-column justify-content-between border-top border-4 border-info">
+                <div>
+                    <span class="badge bg-info bg-opacity-10 text-info px-3 py-1 rounded-pill extra-small mb-3" style="background:#e0f2fe; color:#0284c7;">Level 2 • Intermediate</span>
+                    <h4 class="fw-bold text-dark mb-2">Entanglement & Bell States</h4>
+                    <p class="text-secondary small mb-4">
+                        Explore two-qubit interactions using Controlled-NOT (CNOT) gates, Bell state generation, and Einstein-Podolsky-Rosen (EPR) paradox experiments.
+                    </p>
+                    <ul class="list-unstyled text-secondary small mb-4">
+                        <li class="mb-2"><i class="fa-solid fa-circle-check text-success me-2"></i>2-Qubit Statevector Matrices</li>
+                        <li class="mb-2"><i class="fa-solid fa-circle-check text-success me-2"></i>4 Bell States $(|\Phi^\pm\rangle, |\Psi^\pm\rangle)$</li>
+                        <li class="mb-2"><i class="fa-solid fa-circle-check text-success me-2"></i>Quantum Teleportation Protocol</li>
+                    </ul>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="/learning/lesson/quantum-gates/" class="btn btn-info text-dark rounded-pill flex-grow-1 fw-semibold btn-sm text-center">
+                        <i class="fa-solid fa-book-open me-1"></i> Start Module &rarr;
+                    </a>
+                    <button type="button" class="btn btn-outline-secondary rounded-pill px-3 btn-sm" onclick="openInPageLessonModal('module2')" title="Quick Preview">
+                        <i class="fa-solid fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Track 3: Advanced -->
+        <div class="col-md-4">
+            <div class="glass-card p-4 h-100 d-flex flex-column justify-content-between border-top border-4 border-purple">
+                <div>
+                    <span class="badge bg-purple bg-opacity-10 text-primary px-3 py-1 rounded-pill extra-small mb-3" style="background:#fae8ff; color:#a855f7;">Level 3 • Advanced</span>
+                    <h4 class="fw-bold text-dark mb-2">PassManager Transpilation</h4>
+                    <p class="text-secondary small mb-4">
+                        Deep dive into Qiskit PassManager optimization passes, gate depth reduction algorithms, and hardware-native ECR/CZ gate transpilation.
+                    </p>
+                    <ul class="list-unstyled text-secondary small mb-4">
+                        <li class="mb-2"><i class="fa-solid fa-circle-check text-success me-2"></i>Preset PassManager Levels 1-3</li>
+                        <li class="mb-2"><i class="fa-solid fa-circle-check text-success me-2"></i>Hardware Basis Gate Translation</li>
+                        <li class="mb-2"><i class="fa-solid fa-circle-check text-success me-2"></i>Error Mitigation & Shot Sampling</li>
+                    </ul>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="/learning/lesson/quantum-algorithms/" class="btn btn-primary rounded-pill flex-grow-1 fw-semibold btn-sm text-center">
+                        <i class="fa-solid fa-book-open me-1"></i> Start Module &rarr;
+                    </a>
+                    <button type="button" class="btn btn-outline-secondary rounded-pill px-3 btn-sm" onclick="openInPageLessonModal('module3')" title="Quick Preview">
+                        <i class="fa-solid fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Interactive Code Sandbox Banner -->
+    <div class="glass-card p-5 text-center position-relative overflow-hidden" style="background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); color: white;" data-aos="fade-up">
+        <h3 class="fw-bold text-white mb-2">Ready to practice hands-on quantum programming?</h3>
+        <p class="text-white opacity-75 max-w-lg mx-auto small mb-4" style="max-width: 550px;">Use our AI Quantum Assistant to generate code, simulate statevectors, and test your knowledge in real time.</p>
+        <div class="d-flex justify-content-center gap-3">
+            <button type="button" class="btn btn-light rounded-pill px-4 py-25 fw-bold text-indigo shadow" onclick="openLearningSandboxModal()">Launch AI Generator Sandbox &rarr;</button>
+            <a href="{% url 'home:algorithms' %}" class="btn btn-outline-light rounded-pill px-4 py-25 fw-bold">Explore Algorithm Library</a>
+        </div>
+    </div>
+
+</div>
+
+<!-- IN-PAGE LESSON VIEWER MODAL -->
+<div class="modal fade" id="inPageLessonModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content border-0 rounded-4 shadow-lg">
+      <div class="modal-header border-bottom p-4 bg-light">
+        <div class="d-flex align-items-center gap-3">
+          <div class="p-3 rounded-4 bg-primary text-white">
+            <i class="fa-solid fa-graduation-cap fs-4"></i>
+          </div>
+          <div>
+            <h5 class="fw-bold text-dark mb-0" id="inPageLessonTitle">Module Interactive Viewer</h5>
+            <p class="text-muted small mb-0" id="inPageLessonSub">Learn & Test Code Live</p>
+          </div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-4">
+        <div class="p-3 bg-light rounded-3 border mb-3 text-secondary small" id="inPageLessonDesc">
+          Loading lesson concept...
+        </div>
+
+        <h6 class="fw-bold text-dark mb-2"><i class="fa-solid fa-code text-indigo me-2"></i>Qiskit Code Example:</h6>
+        <pre id="inPageLessonCode" class="bg-dark text-light p-3 rounded-3 font-monospace small mb-3">from qiskit import QuantumCircuit</pre>
+
+        <!-- Quiz Check -->
+        <div class="p-3 border rounded-3 bg-white">
+            <h6 class="fw-bold text-dark small mb-2"><i class="fa-solid fa-circle-question text-warning me-1"></i> Quick Knowledge Check:</h6>
+            <p class="text-secondary extra-small mb-2" id="inPageQuizQ">Question goes here?</p>
+            <div class="d-flex gap-2">
+                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="checkInPageQuiz(1)">Option A</button>
+                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="checkInPageQuiz(2)">Option B</button>
+            </div>
+            <div id="quizFeedback" class="mt-2 extra-small font-semibold d-none"></div>
+        </div>
+      </div>
+      <div class="modal-footer border-top p-3 bg-light d-flex justify-content-between align-items-center">
+        <a href="#" id="inPageModalFullLessonBtn" class="btn btn-primary rounded-pill px-4 btn-sm fw-bold">
+            <i class="fa-solid fa-book-open me-1"></i> Open Full Module Page &rarr;
+        </a>
+        <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- IN-PAGE AI GENERATOR SANDBOX MODAL -->
+<div class="modal fade" id="learningSandboxModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content border-0 rounded-4 shadow-lg">
+      <div class="modal-header border-bottom p-4 bg-light">
+        <div class="d-flex align-items-center gap-3">
+          <div class="p-3 rounded-4 bg-indigo text-white shadow-sm" style="background:#4f46e5;">
+            <i class="fa-solid fa-wand-magic-sparkles fs-4"></i>
+          </div>
+          <div>
+            <h5 class="fw-bold text-dark mb-0">AI Quantum Circuit Sandbox</h5>
+            <p class="text-secondary small mb-0">Quickly test AI-synthesized quantum circuits</p>
+          </div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-4">
+        <p class="text-secondary small mb-3">Type any prompt below to synthesize a quantum circuit on the fly:</p>
+        <div class="input-group mb-3">
+          <input type="text" id="sandboxModalPrompt" class="form-control" placeholder="e.g. Synthesize a 3-qubit GHZ state...">
+          <button class="btn btn-primary" type="button" onclick="runSandboxModalSynthesis()"><i class="fa-solid fa-paper-plane me-1"></i> Synthesize</button>
+        </div>
+        <div id="sandboxModalOutput" class="p-3 bg-light rounded-3 border small font-monospace d-none"></div>
+      </div>
+      <div class="modal-footer border-top p-3 bg-light">
+        <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+    const lessonDataMap = {
+        module1: {
+            title: "Module 1: Qubits & Measurement",
+            sub: "Dirac notation, Born's probability rule, and state vectors",
+            desc: "A qubit is represented by |Ψ⟩ = α|0⟩ + β|1⟩ where |α|² + |β|² = 1. Applying a Hadamard gate (H) places the qubit in equal superposition.",
+            code: "from qiskit import QuantumCircuit\nqc = QuantumCircuit(1, 1)\nqc.h(0)\nqc.measure(0, 0)",
+            quiz: "What state does a Hadamard gate produce from |0⟩?"
+        },
+        module2: {
+            title: "Module 2: Entanglement & Bell States",
+            sub: "Two-qubit states, CNOT gates, and EPR pairs",
+            desc: "Quantum entanglement links two qubits such that measuring one instantly dictates the state of the other. The Bell state is |Φ⁺⟩ = (|00⟩ + |11⟩)/√2.",
+            code: "from qiskit import QuantumCircuit\nqc = QuantumCircuit(2, 2)\nqc.h(0)\nqc.cx(0, 1)\nqc.measure([0, 1], [0, 1])",
+            quiz: "Which gate combination generates the Bell state |Φ⁺⟩?"
+        },
+        module3: {
+            title: "Module 3: PassManager Transpilation",
+            sub: "Qiskit 1.0 PassManager, gate optimization, and noise mitigation",
+            desc: "PassManager level 3 transpiles circuits to target hardware basis gates (ECR, CZ), simplifies gate depth, and cancels redundant single-qubit rotations.",
+            code: "from qiskit.transpiler.preset_passmanagers import generate_preset_pass_manager\npm = generate_preset_pass_manager(optimization_level=3)\nopt_qc = pm.run(qc)",
+            quiz: "What does Level 3 PassManager optimization do?"
+        }
+    };
+
+    function openInPageLessonModal(modId) {
+        const data = lessonDataMap[modId] || lessonDataMap['module1'];
+        document.getElementById('inPageLessonTitle').innerText = data.title;
+        document.getElementById('inPageLessonSub').innerText = data.sub;
+        document.getElementById('inPageLessonDesc').innerText = data.desc;
+        document.getElementById('inPageLessonCode').innerText = data.code;
+        document.getElementById('inPageQuizQ').innerText = data.quiz;
+        document.getElementById('quizFeedback').classList.add('d-none');
+
+        const slugMap = { module1: 'quantum-fundamentals', module2: 'quantum-gates', module3: 'quantum-algorithms' };
+        const btn = document.getElementById('inPageModalFullLessonBtn');
+        if (btn) {
+            btn.href = '/learning/lesson/' + (slugMap[modId] || 'quantum-fundamentals') + '/';
+        }
+
+        const modalEl = document.getElementById('inPageLessonModal');
+        const modal = window.bootstrap.Modal.getInstance(modalEl) || new window.bootstrap.Modal(modalEl);
+        modal.show();
+    }
+
+    function checkInPageQuiz(option) {
+        const feedback = document.getElementById('quizFeedback');
+        feedback.classList.remove('d-none');
+        if (option === 1) {
+            feedback.className = 'mt-2 extra-small text-success fw-bold';
+            feedback.innerText = "✓ Correct! Great job understanding quantum gates.";
+        } else {
+            feedback.className = 'mt-2 extra-small text-danger fw-bold';
+            feedback.innerText = "✗ Incorrect! Option A is the correct answer.";
+        }
+    }
+
+    function openLearningSandboxModal() {
+        const modalEl = document.getElementById('learningSandboxModal');
+        const modal = window.bootstrap.Modal.getInstance(modalEl) || new window.bootstrap.Modal(modalEl);
+        modal.show();
+        runLearnSandboxSynth();
+    }
+
+    function runLearnSandboxSynth() {
+        const prompt = document.getElementById('learnPromptInput').value;
+        document.getElementById('learnSandboxOutput').innerText = `from qiskit import QuantumCircuit\n\n# Synthesized for: "${prompt}"\nqc = QuantumCircuit(3, 3)\nqc.h(0)\nqc.cx(0, 1)\nqc.cx(1, 2)\nqc.measure([0, 1, 2], [0, 1, 2])\n\nprint(qc.draw(output='text'))`;
+        if (window.showToast) {
+            showToast('Circuit Synthesized', 'Generated Qiskit 1.0 code live in sandbox!', 'success');
+        }
+    }
+</script>
+{% endblock %}

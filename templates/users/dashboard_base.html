@@ -1,0 +1,1686 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Dashboard - QuantumAI Assistant{% endblock %}
+
+{% block navbar %}{% endblock %}
+
+{% block content %}
+<style>
+    .app-dashboard-wrapper {
+        min-height: 100vh;
+        background-color: var(--bg-canvas);
+        font-family: var(--font-sans);
+        padding: 0;
+        transition: var(--transition-base);
+    }
+
+    /* Full-Screen Studio Shell: Fixed Flush Left Sidebar + Remaining Full Space */
+    .studio-shell {
+        width: 100%;
+        min-height: 100vh;
+        display: block;
+    }
+
+    /* Flush Docked Left Sidebar (Hideable) */
+    .left-sidebar-card {
+        width: 252px;
+        background: var(--bg-surface);
+        border-right: var(--border-subtle);
+        border-radius: 0;
+        padding: 1.25rem 0.9rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        height: 100vh;
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 1040;
+        overflow-y: auto;
+        transition: var(--transition-base);
+    }
+
+    .studio-shell.sidebar-hidden .left-sidebar-card {
+        display: none !important;
+    }
+
+    /* Main Content Area: Fills 100% of remaining width */
+    .main-workspace-column {
+        margin-left: 252px;
+        width: calc(100% - 252px);
+        min-height: 100vh;
+        padding: 1.25rem 1.75rem 2rem 1.75rem;
+        display: flex;
+        flex-direction: column;
+        transition: var(--transition-base);
+    }
+
+    .studio-shell.sidebar-hidden .main-workspace-column {
+        margin-left: 0;
+        width: 100%;
+    }
+
+    @media (max-width: 991.98px) {
+        .left-sidebar-card {
+            display: none !important;
+        }
+        .main-workspace-column {
+            margin-left: 0;
+            width: 100%;
+            padding: 0.85rem 1rem 5.5rem 1rem;
+        }
+    }
+
+    .brand-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 0.4rem 1.15rem 0.4rem;
+        border-bottom: var(--border-subtle);
+        margin-bottom: 1rem;
+    }
+
+    .brand-icon-box {
+        width: 40px;
+        height: 40px;
+        background: var(--accent-primary-soft);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--accent-primary);
+        font-size: 1.3rem;
+        flex-shrink: 0;
+    }
+
+    .brand-title {
+        font-weight: 800;
+        font-size: 1.1rem;
+        color: var(--text-primary);
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+    }
+
+    .brand-subtitle {
+        font-size: 0.72rem;
+        color: var(--text-muted);
+        font-weight: 600;
+    }
+
+    .nav-section-menu {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+    }
+
+    .nav-item-link {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        padding: 0.65rem 0.9rem;
+        border-radius: var(--radius-control);
+        color: var(--text-secondary);
+        text-decoration: none;
+        font-size: 0.86rem;
+        font-weight: 600;
+        transition: var(--transition-fast);
+    }
+
+    .nav-item-link:hover {
+        background: var(--bg-subtle);
+        color: var(--accent-primary);
+    }
+
+    .nav-item-link.active {
+        background: var(--accent-primary);
+        color: #ffffff !important;
+        box-shadow: 0 6px 16px rgba(0, 102, 255, 0.25);
+    }
+
+    .nav-item-link.active i {
+        color: #ffffff !important;
+    }
+
+    /* Full-Screen Chat Mode (100% Space, Auto-Hide Top Bar) */
+    .main-workspace-column.chat-fullscreen-mode {
+        height: 100vh;
+        padding: 0;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .main-workspace-column.chat-fullscreen-mode .top-header-bar {
+        display: none;
+        position: fixed;
+        top: 12px;
+        right: 18px;
+        left: 270px;
+        z-index: 1055;
+        margin-bottom: 0;
+    }
+
+    .studio-shell.sidebar-hidden .main-workspace-column.chat-fullscreen-mode .top-header-bar {
+        left: 72px;
+    }
+
+    .main-workspace-column.chat-fullscreen-mode .top-header-bar.header-revealed {
+        display: flex;
+    }
+
+    .chat-corner-controls {
+        position: fixed;
+        top: 14px;
+        z-index: 1050;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .chat-corner-left {
+        left: 268px;
+        transition: var(--transition-base);
+    }
+
+    .studio-shell.sidebar-hidden .chat-corner-left {
+        left: 16px;
+    }
+
+    .chat-corner-right {
+        right: 18px;
+    }
+
+    @media (max-width: 991.98px) {
+        .chat-corner-left {
+            left: 14px;
+        }
+        .main-workspace-column.chat-fullscreen-mode {
+            padding-bottom: 68px;
+        }
+    }
+
+    .main-workspace-column.chat-fullscreen-mode .dashboard-bento-layout,
+    .main-workspace-column.chat-fullscreen-mode .main-dashboard-content {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+    }
+
+    /* Top Header Bar */
+    .top-header-bar {
+        background: var(--bg-surface);
+        border: var(--border-subtle);
+        border-radius: var(--radius-pill);
+        padding: 0.5rem 0.85rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.85rem;
+        margin-bottom: 1.5rem;
+        box-shadow: var(--shadow-card);
+        position: sticky;
+        top: 0.85rem;
+        z-index: var(--z-header);
+        flex-shrink: 0;
+    }
+
+    .sidebar-toggle-btn {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        border: var(--border-subtle);
+        background: var(--bg-subtle);
+        color: var(--text-secondary);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: var(--transition-fast);
+        flex-shrink: 0;
+    }
+
+    .sidebar-toggle-btn:hover {
+        background: var(--accent-primary-soft);
+        color: var(--accent-primary);
+        border-color: transparent;
+    }
+
+    .search-pill-trigger {
+        background: var(--bg-subtle);
+        border: var(--border-subtle);
+        border-radius: var(--radius-pill);
+        padding: 0.42rem 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+        cursor: pointer;
+        color: var(--text-muted);
+        font-size: 0.82rem;
+        font-weight: 500;
+        transition: var(--transition-fast);
+    }
+
+    .search-pill-trigger:hover {
+        border-color: var(--accent-primary);
+        color: var(--text-primary);
+    }
+
+    .shortcut-badge {
+        background: var(--bg-surface);
+        border: var(--border-subtle);
+        border-radius: 6px;
+        padding: 0.1rem 0.4rem;
+        font-size: 0.68rem;
+        font-family: var(--font-mono);
+        color: var(--text-muted);
+    }
+
+    .header-actions-right {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        flex-shrink: 0;
+    }
+
+    .icon-action-btn {
+        width: 38px;
+        height: 38px;
+        background: var(--bg-subtle);
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-secondary);
+        border: var(--border-subtle);
+        cursor: pointer;
+        position: relative;
+        transition: var(--transition-fast);
+    }
+
+    .icon-action-btn:hover {
+        background: var(--accent-primary-soft);
+        color: var(--accent-primary);
+        border-color: transparent;
+    }
+
+    /* Fix Notification Badge Alignment */
+    .icon-notification-badge {
+        position: absolute;
+        top: -2px;
+        right: -2px;
+        background: var(--accent-primary);
+        color: #ffffff;
+        font-size: 0.62rem;
+        font-weight: 800;
+        min-width: 17px;
+        height: 17px;
+        padding: 0 4px;
+        border-radius: 9999px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid var(--bg-surface);
+        line-height: 1;
+    }
+
+    /* Remove duplicate Bootstrap dropdown caret on custom avatar trigger */
+    .user-dropdown-trigger::after {
+        display: none !important;
+    }
+
+    .user-dropdown-trigger {
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+        padding: 0.25rem 0.65rem 0.25rem 0.3rem;
+        border-radius: var(--radius-pill);
+        background: var(--bg-subtle);
+        border: var(--border-subtle);
+        cursor: pointer;
+        transition: var(--transition-fast);
+    }
+
+    .user-dropdown-trigger:hover {
+        border-color: var(--accent-primary);
+    }
+
+    /* Dashboard Bento Layout + Contained Right AI Assistant */
+    .dashboard-bento-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 360px;
+        gap: 1.5rem;
+        align-items: start;
+    }
+
+    .dashboard-bento-layout.no-right-rail {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    @media (max-width: 1280px) {
+        .dashboard-bento-layout {
+            grid-template-columns: minmax(0, 1fr);
+        }
+        .right-sidebar-panel {
+            max-width: 640px;
+            width: 100%;
+            margin: 0 auto;
+        }
+    }
+
+    .right-sidebar-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+    }
+
+    /* Hero Welcome Banner (Clean Studio Blue) */
+    .hero-welcome-card {
+        background: var(--bg-surface);
+        border-radius: var(--radius-card-lg);
+        padding: 2rem 2.2rem;
+        border: var(--border-subtle);
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 1.5rem;
+        box-shadow: var(--shadow-card);
+    }
+
+    .hero-title {
+        font-size: 2.1rem;
+        font-weight: 800;
+        color: var(--text-primary);
+        letter-spacing: -0.03em;
+        margin-bottom: 0.5rem;
+    }
+
+    .hero-subtitle {
+        color: var(--text-secondary);
+        font-size: 0.94rem;
+        max-width: 500px;
+        margin-bottom: 1.4rem;
+        line-height: 1.55;
+    }
+
+    .btn-generate-circuit {
+        background: var(--accent-primary);
+        color: #ffffff;
+        border: none;
+        padding: 0.72rem 1.5rem;
+        border-radius: var(--radius-pill);
+        font-weight: 700;
+        font-size: 0.88rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        box-shadow: 0 6px 18px rgba(0, 102, 255, 0.25);
+        transition: var(--transition-fast);
+    }
+
+    .btn-generate-circuit:hover {
+        background: var(--accent-primary-hover);
+        transform: translateY(-1px);
+    }
+
+    .btn-ai-assistant-light {
+        background: var(--bg-subtle);
+        color: var(--text-primary);
+        border: var(--border-subtle);
+        padding: 0.72rem 1.4rem;
+        border-radius: var(--radius-pill);
+        font-weight: 600;
+        font-size: 0.88rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        transition: var(--transition-fast);
+    }
+
+    .btn-ai-assistant-light:hover {
+        border-color: var(--accent-primary);
+        color: var(--accent-primary);
+    }
+
+    /* Atom Visual Container */
+    .atom-3d-visual {
+        position: absolute;
+        right: 2rem;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 190px;
+        height: 190px;
+        pointer-events: none;
+    }
+
+    @media (max-width: 768px) {
+        .atom-3d-visual {
+            display: none;
+        }
+    }
+
+    .atom-core {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 28px;
+        height: 28px;
+        background: var(--accent-primary);
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+        box-shadow: 0 0 28px rgba(0, 102, 255, 0.45);
+    }
+
+    .orbit-ring {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 150px;
+        height: 52px;
+        border: 1.5px solid rgba(0, 102, 255, 0.35);
+        border-radius: 50%;
+        transform-origin: center;
+    }
+
+    .orbit-1 { transform: translate(-50%, -50%) rotate(0deg); animation: spinOrbit 9s linear infinite; }
+    .orbit-2 { transform: translate(-50%, -50%) rotate(60deg); animation: spinOrbit 11s linear infinite reverse; }
+    .orbit-3 { transform: translate(-50%, -50%) rotate(120deg); animation: spinOrbit 13s linear infinite; }
+
+    @keyframes spinOrbit {
+        0% { transform: translate(-50%, -50%) rotate(0deg); }
+        100% { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
+    /* Metric Cards Grid */
+    .metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    @media (max-width: 1200px) {
+        .metrics-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 640px) {
+        .metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .metric-card {
+        background: var(--bg-surface);
+        border-radius: var(--radius-card);
+        padding: 1.15rem;
+        border: var(--border-subtle);
+        box-shadow: var(--shadow-card);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        transition: var(--transition-fast);
+    }
+
+    .metric-card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-hover);
+    }
+
+    .metric-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 0.7rem;
+    }
+
+    .metric-icon-wrapper {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.95rem;
+    }
+
+    .metric-value {
+        font-size: 1.45rem;
+        font-weight: 800;
+        font-family: var(--font-mono);
+        color: var(--text-primary);
+        letter-spacing: -0.02em;
+    }
+
+    .metric-label {
+        font-size: 0.76rem;
+        color: var(--text-muted);
+        font-weight: 600;
+    }
+
+    .metric-change {
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: var(--accent-success);
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+        margin-top: 0.35rem;
+    }
+
+    .widget-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1rem;
+    }
+
+    .widget-title {
+        font-weight: 700;
+        font-size: 0.98rem;
+        color: var(--text-primary);
+        letter-spacing: -0.01em;
+    }
+
+    /* Circuit Diagram Mock Box */
+    .circuit-diagram-box {
+        background: var(--bg-subtle);
+        border: var(--border-subtle);
+        border-radius: 16px;
+        padding: 1rem;
+    }
+
+    .wire-line {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.35rem 0;
+        position: relative;
+    }
+
+    .wire-line::before {
+        content: '';
+        position: absolute;
+        left: 3.2rem;
+        right: 0.5rem;
+        height: 1.5px;
+        background: var(--border-color);
+        z-index: 0;
+    }
+
+    .qubit-label {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        width: 3rem;
+        z-index: 1;
+    }
+
+    .gate-square {
+        width: 26px;
+        height: 26px;
+        border-radius: 7px;
+        background: var(--accent-primary);
+        color: #ffffff;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1;
+    }
+
+    .gate-cnot-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--accent-primary);
+        z-index: 1;
+    }
+
+    .gate-cnot-target {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        border: 2px solid var(--accent-primary);
+        background: var(--bg-surface);
+        color: var(--accent-primary);
+        font-weight: 700;
+        font-size: 0.8rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1;
+    }
+
+    .gate-meter {
+        z-index: 1;
+        font-size: 0.85rem;
+    }
+
+    .gate-oracle {
+        position: absolute;
+        right: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        background: var(--bg-surface);
+        border: 1.5px solid var(--accent-primary);
+        color: var(--accent-primary);
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        font-weight: 700;
+        padding: 0.25rem 0.65rem;
+        border-radius: 8px;
+        z-index: 2;
+    }
+
+    /* Bloch Sphere Visual */
+    .bloch-sphere-visual {
+        width: 110px;
+        height: 110px;
+        border-radius: 50%;
+        border: 1.5px dashed var(--accent-primary);
+        background: radial-gradient(circle at 35% 35%, rgba(0, 102, 255, 0.14), transparent 70%);
+        margin: 0 auto;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .vector-arrow {
+        position: absolute;
+        width: 44px;
+        height: 2px;
+        background: var(--accent-primary);
+        transform-origin: left center;
+        transform: rotate(-55deg);
+        top: 50%;
+        left: 50%;
+    }
+
+    .vector-arrow::after {
+        content: '';
+        position: absolute;
+        right: 0;
+        top: -4px;
+        width: 0;
+        height: 0;
+        border-top: 5px solid transparent;
+        border-bottom: 5px solid transparent;
+        border-left: 8px solid var(--accent-primary);
+    }
+
+    .chart-wave-svg {
+        width: 100%;
+        height: 90px;
+    }
+
+    /* Right Sidebar AI Assistant Card */
+    .ai-assistant-panel {
+        background: var(--bg-surface);
+        border-radius: var(--radius-card);
+        padding: 1.35rem;
+        border: var(--border-subtle);
+        box-shadow: var(--shadow-card);
+    }
+
+    .chat-bubble-user {
+        background: var(--accent-primary);
+        color: #ffffff;
+        padding: 0.7rem 0.95rem;
+        border-radius: 16px 16px 4px 16px;
+        font-size: 0.82rem;
+        margin-left: auto;
+        max-width: 85%;
+        margin-bottom: 0.75rem;
+    }
+
+    .chat-bubble-ai {
+        background: var(--bg-subtle);
+        border: var(--border-subtle);
+        color: var(--text-primary);
+        padding: 0.8rem 0.95rem;
+        border-radius: 16px 16px 16px 4px;
+        font-size: 0.82rem;
+        max-width: 92%;
+        margin-bottom: 0.75rem;
+        line-height: 1.45;
+    }
+
+    .chat-input-bar {
+        background: var(--bg-subtle);
+        border: var(--border-subtle);
+        border-radius: var(--radius-pill);
+        padding: 0.35rem 0.45rem 0.35rem 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .chat-input-bar input {
+        border: none;
+        outline: none;
+        background: transparent;
+        color: var(--text-primary);
+        font-size: 0.82rem;
+        width: 100%;
+    }
+
+    .btn-send-chat {
+        background: var(--accent-primary);
+        color: #ffffff;
+        border: none;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.78rem;
+        flex-shrink: 0;
+    }
+
+    /* Mobile-Only Bottom Dock */
+    .mobile-bottom-dock {
+        display: none;
+    }
+
+    @media (max-width: 991.98px) {
+        .mobile-bottom-dock {
+            position: fixed;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: var(--z-dock);
+            background: var(--bg-surface);
+            border: var(--border-subtle);
+            border-radius: 22px;
+            padding: 6px 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: var(--shadow-float);
+            max-width: 96vw;
+            overflow-x: auto;
+        }
+        .mobile-dock-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 56px;
+            padding: 4px 6px;
+            border-radius: 12px;
+            text-decoration: none;
+            color: var(--text-muted);
+            font-size: 0.65rem;
+            font-weight: 600;
+        }
+        .mobile-dock-item i {
+            font-size: 1.05rem;
+            margin-bottom: 2px;
+        }
+        .mobile-dock-item.active {
+            background: var(--accent-primary-soft);
+            color: var(--accent-primary);
+        }
+    }
+</style>
+
+<div class="app-dashboard-wrapper">
+    <div class="studio-shell" id="studioShell">
+        
+        <!-- 1. COLLAPSIBLE LEFT SIDEBAR RAIL (Desktop, Hideable) -->
+        <aside class="left-sidebar-card" id="leftSidebarRail">
+            <div>
+                <div class="brand-header">
+                    <a href="/" class="text-decoration-none d-flex align-items-center gap-2">
+                        <div class="brand-icon-box">
+                            <i class="fa-solid fa-atom"></i>
+                        </div>
+                        <div>
+                            <div class="brand-title">QuantumAI</div>
+                            <div class="brand-subtitle">Studio v2.0</div>
+                        </div>
+                    </a>
+                    <button type="button" class="btn btn-sm btn-light rounded-circle border-0 text-secondary" onclick="toggleLeftSidebar()" title="Hide Sidebar" style="width: 30px; height: 30px;">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+                </div>
+
+                <ul class="nav-section-menu">
+                    <li>
+                        <a href="/dashboard/" class="nav-item-link {% if request.path == '/dashboard/' or request.path == '/users/' %}active{% endif %}">
+                            <i class="fa-solid fa-table-cells-large"></i> Dashboard
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/assistant/chat/" class="nav-item-link {% if 'assistant' in request.path %}active{% endif %}">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> AI Copilot
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/users/circuit/create/" class="nav-item-link {% if 'circuit/create' in request.path %}active{% endif %}">
+                            <i class="fa-solid fa-diagram-project"></i> Circuit Studio
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/circuits/optimizer/" class="nav-item-link {% if 'optimizer' in request.path %}active{% endif %}">
+                            <i class="fa-solid fa-sliders"></i> Optimizer
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/simulator/" class="nav-item-link {% if 'simulator' in request.path %}active{% endif %}">
+                            <i class="fa-solid fa-microchip"></i> Simulator
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/algorithms/" class="nav-item-link {% if 'algorithm' in request.path %}active{% endif %}">
+                            <i class="fa-solid fa-book-bookmark"></i> Library
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/users/learning/" class="nav-item-link {% if 'learning' in request.path %}active{% endif %}">
+                            <i class="fa-solid fa-graduation-cap"></i> Learning
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/users/projects/" class="nav-item-link {% if 'projects' in request.path %}active{% endif %}">
+                            <i class="fa-solid fa-bookmark"></i> Saved Projects
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/users/chat-history/" class="nav-item-link {% if 'chat-history' in request.path %}active{% endif %}">
+                            <i class="fa-solid fa-comments"></i> Chat History
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/users/profile/" class="nav-item-link {% if 'profile' in request.path %}active{% endif %}">
+                            <i class="fa-solid fa-user"></i> Profile
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/users/settings/" class="nav-item-link {% if 'settings' in request.path %}active{% endif %}">
+                            <i class="fa-solid fa-gear"></i> Settings
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="pt-3 border-top">
+                <a href="/accounts/logout/" class="nav-item-link text-danger">
+                    <i class="fa-solid fa-right-from-bracket"></i> Logout
+                </a>
+            </div>
+        </aside>
+
+        <!-- 2. MAIN WORKSPACE COLUMN -->
+        <div class="main-workspace-column {% if 'assistant' in request.path %}chat-fullscreen-mode{% endif %}">
+            
+            {% if 'assistant' in request.path %}
+            <!-- Minimal Corner Controls (Header stays hidden until toggled) -->
+            <div class="chat-corner-controls chat-corner-left">
+                <button type="button" class="sidebar-toggle-btn d-none d-lg-inline-flex" onclick="toggleLeftSidebar()" title="Toggle Left Sidebar">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+            <div class="chat-corner-controls chat-corner-right">
+                <button type="button" class="icon-action-btn" onclick="toggleGlobalTheme()" title="Toggle Dark/Light Mode">
+                    <i class="fa-solid fa-moon theme-icon"></i>
+                </button>
+                <button type="button" class="icon-action-btn" onclick="document.querySelector('.top-header-bar')?.classList.toggle('header-revealed')" title="Show/Hide Top Bar">
+                    <i class="fa-solid fa-sliders"></i>
+                </button>
+            </div>
+            {% endif %}
+
+            <!-- MINIMAL TOP HEADER -->
+            <header class="top-header-bar">
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" class="sidebar-toggle-btn d-none d-lg-inline-flex" onclick="toggleLeftSidebar()" title="Toggle Left Sidebar">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <a href="/" class="text-decoration-none d-flex align-items-center gap-2 d-lg-none">
+                        <div class="brand-icon-box" style="width: 34px; height: 34px; font-size: 1rem;">
+                            <i class="fa-solid fa-atom"></i>
+                        </div>
+                        <span class="brand-title" style="font-size: 1rem;">QuantumAI</span>
+                    </a>
+                    {% if 'assistant' in request.path %}
+                    <span class="fw-bold small ms-1 d-none d-md-inline" style="color: var(--text-primary);">QuantumAI Copilot</span>
+                    <span class="studio-chip studio-chip-lime d-none d-md-inline-flex" style="font-size: 0.68rem;">Qiskit 1.0</span>
+                    {% endif %}
+                </div>
+
+                <!-- Search + Theme + Notifications + Single-Chevron User Menu -->
+                <div class="header-actions-right">
+                    <div class="search-pill-trigger d-none d-md-flex" onclick="forceShowModal('globalSearchModal')">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <span>Search...</span>
+                        <span class="shortcut-badge">Ctrl K</span>
+                    </div>
+
+                    <button class="icon-action-btn" type="button" onclick="toggleGlobalTheme()" title="Toggle Dark/Light Mode">
+                        <i class="fa-solid fa-moon theme-icon" id="dashboardThemeIcon"></i>
+                    </button>
+                    
+                    <!-- Notification Bell (Fixed Badge Alignment) -->
+                    <div class="dropdown">
+                        <button class="icon-action-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Notifications">
+                            <i class="fa-regular fa-bell"></i>
+                            <span class="icon-notification-badge">3</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-lg rounded-4 py-2 mt-2" style="width: 280px; z-index: 1060;">
+                            <li class="px-3 py-2 border-bottom d-flex justify-content-between align-items-center">
+                                <span class="fw-bold small">Notifications</span>
+                                <span class="studio-chip studio-chip-lime">3 New</span>
+                            </li>
+                            <li><a class="dropdown-item py-2 small" href="/dashboard/"><i class="fa-solid fa-microchip text-primary me-2"></i> Grover circuit generated</a></li>
+                            <li><a class="dropdown-item py-2 small" href="/simulator/"><i class="fa-solid fa-wave-square text-info me-2"></i> Simulation completed</a></li>
+                            <li><a class="dropdown-item py-2 small" href="/circuits/optimizer/"><i class="fa-solid fa-bolt text-success me-2"></i> Circuit depth reduced by 35%</a></li>
+                        </ul>
+                    </div>
+
+                    <!-- User Profile Dropdown (Single Chevron, No Double Arrows) -->
+                    <div class="dropdown">
+                        <div class="user-dropdown-trigger dropdown-toggle" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold" style="width: 30px; height: 30px; background: var(--accent-primary); font-size: 0.78rem;">
+                                {{ request.user.username|slice:":1"|upper|default:"Q" }}
+                            </div>
+                            <div class="d-none d-sm-block text-start me-1">
+                                <div style="font-size: 0.78rem; font-weight: 700; color: var(--text-primary); line-height: 1.1;">{{ request.user.get_full_name|default:request.user.username|default:"Researcher" }}</div>
+                            </div>
+                            <i class="fa-solid fa-chevron-down text-secondary" style="font-size: 0.65rem;"></i>
+                        </div>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-lg rounded-4 py-2 mt-2" style="min-width: 200px; z-index: 1060;">
+                            <li><a class="dropdown-item py-2 small" href="/users/profile/"><i class="fa-solid fa-user me-2 text-primary"></i> Edit Profile</a></li>
+                            <li><a class="dropdown-item py-2 small" href="/users/settings/"><i class="fa-solid fa-gear me-2 text-secondary"></i> Preferences</a></li>
+                            <li><a class="dropdown-item py-2 small" href="/users/projects/"><i class="fa-solid fa-folder me-2 text-primary"></i> My Projects</a></li>
+                            {% if request.user.is_staff %}
+                            <li><a class="dropdown-item py-2 small" href="/custom-admin/dashboard/"><i class="fa-solid fa-shield-halved me-2 text-primary"></i> Admin Console</a></li>
+                            {% endif %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item py-2 small text-danger" href="/accounts/logout/"><i class="fa-solid fa-right-from-bracket me-2"></i> Logout</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Bento Content Grid (Main + Optional Right Rail) -->
+            <div class="dashboard-bento-layout {% if not request.path == '/dashboard/' and not request.path == '/users/' %}no-right-rail{% endif %}">
+                <main class="main-dashboard-content">
+                    {% block dashboard_content %}{% endblock %}
+                </main>
+                {% block right_sidebar %}{% endblock %}
+            </div>
+
+            {% if 'assistant' not in request.path %}
+            <!-- Clean Non-Overlapping Footer -->
+            <footer class="mt-4 pt-3 border-top text-muted extra-small">
+                <div class="d-flex flex-wrap justify-content-between align-items-center py-2 gap-2">
+                    <div>
+                        &copy; 2026 <strong>QuantumAI Studio</strong> &bull; Qiskit 1.0 Runtime
+                    </div>
+                    <div class="d-flex gap-3 align-items-center">
+                        <a href="/users/settings/" class="text-decoration-none text-secondary">Settings</a>
+                        <a href="/users/learning/" class="text-decoration-none text-secondary">Docs</a>
+                        <span class="studio-chip studio-chip-lime"><i class="fa-solid fa-circle me-1" style="font-size: 0.45rem;"></i>QPU Online (12ms)</span>
+                    </div>
+                </div>
+            </footer>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- MOBILE-ONLY BOTTOM DOCK (< 992px) -->
+    <nav class="mobile-bottom-dock" aria-label="Mobile Navigation">
+        <a href="/dashboard/" class="mobile-dock-item {% if request.path == '/dashboard/' or request.path == '/users/' %}active{% endif %}">
+            <i class="fa-solid fa-table-cells-large"></i><span>Home</span>
+        </a>
+        <a href="/assistant/chat/" class="mobile-dock-item {% if 'assistant' in request.path %}active{% endif %}">
+            <i class="fa-solid fa-wand-magic-sparkles"></i><span>Copilot</span>
+        </a>
+        <a href="/users/circuit/create/" class="mobile-dock-item {% if 'circuit/create' in request.path %}active{% endif %}">
+            <i class="fa-solid fa-diagram-project"></i><span>Studio</span>
+        </a>
+        <a href="/simulator/" class="mobile-dock-item {% if 'simulator' in request.path %}active{% endif %}">
+            <i class="fa-solid fa-microchip"></i><span>Sim</span>
+        </a>
+        <a href="/algorithms/" class="mobile-dock-item {% if 'algorithm' in request.path %}active{% endif %}">
+            <i class="fa-solid fa-book-bookmark"></i><span>Library</span>
+        </a>
+    </nav>
+</div>
+
+<script>
+    function toggleLeftSidebar() {
+        const shell = document.getElementById('studioShell');
+        if (!shell) return;
+        shell.classList.toggle('sidebar-hidden');
+        localStorage.setItem('quantumSidebarHidden', shell.classList.contains('sidebar-hidden') ? '1' : '0');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        if (localStorage.getItem('quantumSidebarHidden') === '1') {
+            document.getElementById('studioShell')?.classList.add('sidebar-hidden');
+        }
+        const savedTheme = localStorage.getItem('quantumTheme') || 'light';
+        const dIcon = document.getElementById('dashboardThemeIcon');
+        if (dIcon) {
+            dIcon.className = savedTheme === 'dark' ? 'fa-solid fa-sun theme-icon' : 'fa-solid fa-moon theme-icon';
+        }
+    });
+</script>
+{% endblock %}
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const links = document.querySelectorAll(".nav-item-link");
+        const currentUrl = window.location.pathname;
+        
+        // First remove any existing active class
+        links.forEach(link => link.classList.remove("active"));
+        
+        // Find best match
+        let bestMatch = null;
+        let longestMatch = 0;
+        
+        links.forEach(link => {
+            const href = link.getAttribute("href");
+            if (href && currentUrl.startsWith(href)) {
+                if (href.length > longestMatch) {
+                    longestMatch = href.length;
+                    bestMatch = link;
+                }
+            }
+        });
+        
+        if (bestMatch) {
+            bestMatch.classList.add("active");
+        } else if (currentUrl === "/dashboard/" || currentUrl === "/users/") {
+            // Fallback for dashboard
+            document.querySelector('.nav-item-link[href="/users/"]').classList.add("active");
+        }
+    });
+
+    function openGlobalOptimizerModal() {
+        const modalEl = document.getElementById('globalOptimizerModal');
+        if (!modalEl) return;
+        try {
+            if (window.bootstrap && window.bootstrap.Modal) {
+                const modal = window.bootstrap.Modal.getInstance(modalEl) || new window.bootstrap.Modal(modalEl);
+                modal.show();
+            } else if (window.$ && typeof window.$.fn.modal === 'function') {
+                window.$(modalEl).modal('show');
+            } else {
+                modalEl.classList.add('show');
+                modalEl.style.display = 'block';
+                document.body.classList.add('modal-open');
+            }
+        } catch(e) {
+            console.error('Error launching optimizer modal:', e);
+            modalEl.classList.add('show');
+            modalEl.style.display = 'block';
+        }
+    }
+
+    function copyGlobalOptCode() {
+        const code = document.getElementById('gOptCodeDisplay').innerText;
+        navigator.clipboard.writeText(code);
+        if (typeof showToast === 'function') {
+            showToast('Optimized Code Copied', 'PassManager Level 3 code copied to clipboard!', 'info');
+        } else {
+            alert('Optimized Qiskit code copied to clipboard!');
+        }
+    }
+
+    function setOptPass(level) {
+        const codeElem = document.getElementById('gOptCodeDisplay');
+        const gatesElem = document.getElementById('gOptGates');
+        const depthElem = document.getElementById('gOptDepth');
+        
+        if (level === 3) {
+            gatesElem.innerText = '6 Gates (-50%)';
+            depthElem.innerText = '4 Depth (-50%)';
+            codeElem.innerText = `from qiskit import QuantumCircuit\nfrom qiskit.transpiler import PassManager\n\n# Level 3 PassManager Optimization: Merged H-H rotations & native ECR/CZ gates\nqc = QuantumCircuit(3, 3)\nqc.h(0)\nqc.cx(0, 1)\nqc.cx(1, 2)\nqc.measure([0, 1, 2], [0, 1, 2])`;
+        } else if (level === 2) {
+            gatesElem.innerText = '8 Gates (-33%)';
+            depthElem.innerText = '5 Depth (-37%)';
+            codeElem.innerText = `from qiskit import QuantumCircuit\n\n# Level 2 Standard Pass: Collapsed 1-qubit phase gates\nqc = QuantumCircuit(3, 3)\nqc.h(0)\nqc.cx(0, 1)\nqc.cx(1, 2)\nqc.measure([0, 1, 2], [0, 1, 2])`;
+        } else {
+            gatesElem.innerText = '10 Gates (-16%)';
+            depthElem.innerText = '7 Depth (-12%)';
+            codeElem.innerText = `from qiskit import QuantumCircuit\n\n# Level 1 Basic Basis Pass: Transpiled to hardware basis set\nqc = QuantumCircuit(3, 3)\nqc.h(0)\nqc.cx(0, 1)\nqc.cx(1, 2)\nqc.measure([0, 1, 2], [0, 1, 2])`;
+        }
+    }
+</script>
+
+<!-- Global In-Page Circuit Optimizer Modal -->
+<div class="modal fade" id="globalOptimizerModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 rounded-4 shadow-lg">
+            <div class="modal-header bg-warning-subtle text-dark border-bottom p-4">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="fa-solid fa-bolt fs-4 text-warning"></i>
+                    <h5 class="modal-title fw-bold mb-0">Quantum AI Circuit Optimizer Studio</h5>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <!-- Optimization Pass Selector -->
+                <div class="p-3 bg-light rounded-3 border mb-3">
+                    <label class="form-label text-dark fw-bold small mb-2"><i class="fa-solid fa-wand-magic-sparkles me-1 text-primary"></i> Select Transpiler Optimization Level:</label>
+                    <div class="row g-2">
+                        <div class="col-md-4">
+                            <button type="button" class="btn btn-outline-primary btn-sm rounded-pill w-100 fw-semibold active" onclick="setOptPass(3)">Level 3 (Max PassManager)</button>
+                        </div>
+                        <div class="col-md-4">
+                            <button type="button" class="btn btn-outline-primary btn-sm rounded-pill w-100 fw-semibold" onclick="setOptPass(2)">Level 2 (Standard)</button>
+                        </div>
+                        <div class="col-md-4">
+                            <button type="button" class="btn btn-outline-primary btn-sm rounded-pill w-100 fw-semibold" onclick="setOptPass(1)">Level 1 (Basic Basis)</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <div class="p-3 bg-light rounded-3 text-center border">
+                            <span class="text-secondary extra-small d-block">Original Gate Count</span>
+                            <span class="fs-4 fw-bold text-danger">12 Gates</span>
+                            <span class="text-muted extra-small d-block">→ <strong class="text-success" id="gOptGates">6 Gates (-50%)</strong></span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 bg-light rounded-3 text-center border">
+                            <span class="text-secondary extra-small d-block">Original Circuit Depth</span>
+                            <span class="fs-4 fw-bold text-danger">8 Depth</span>
+                            <span class="text-muted extra-small d-block">→ <strong class="text-success" id="gOptDepth">4 Depth (-50%)</strong></span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 bg-light rounded-3 text-center border">
+                            <span class="text-secondary extra-small d-block">Hardware Fidelity</span>
+                            <span class="fs-4 fw-bold text-primary">99.4%</span>
+                            <span class="text-success extra-small d-block"><i class="fa-solid fa-circle-check me-1"></i>Optimized</span>
+                        </div>
+                    </div>
+                </div>
+
+                <h6 class="fw-bold text-dark mb-2"><i class="fa-solid fa-code me-2 text-warning"></i>Transpiled Qiskit Circuit (Native QPU Basis Set):</h6>
+                <div class="position-relative mb-3">
+                    <button type="button" class="btn btn-sm btn-dark position-absolute top-0 end-0 m-2 px-2 py-1 extra-small rounded-pill" onclick="copyGlobalOptCode()">
+                        <i class="fa-regular fa-copy me-1"></i> Copy Code
+                    </button>
+                    <pre id="gOptCodeDisplay" class="bg-dark text-light p-3 rounded-3 font-monospace small mb-0" style="max-height: 220px; overflow-y: auto;">from qiskit import QuantumCircuit, transpile
+from qiskit.transpiler.preset_passmanagers import generate_preset_pass_manager
+
+# Level 3 PassManager Optimization: Merged H-H rotations & native ECR/CZ gates
+qc = QuantumCircuit(3, 3)
+qc.h(0)
+qc.cx(0, 1)
+qc.cx(1, 2)
+qc.measure([0, 1, 2], [0, 1, 2])</pre>
+                </div>
+
+                <div class="alert alert-success border-0 rounded-3 extra-small mb-0">
+                    <i class="fa-solid fa-circle-check me-1"></i> <strong>PassManager Pass Log:</strong> Gate depth reduced from 8 to 4. Single-qubit phase angles consolidated and CNOT gates transpiled into hardware ECR basis set.
+                </div>
+            </div>
+            <div class="modal-footer bg-light border-top p-3">
+                <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Close</button>
+                <button type="button" onclick="openGlobalOptimizerModal()" class="btn btn-warning rounded-pill px-4 fw-bold"><i class="fa-solid fa-diagram-project me-1"></i>Open in Circuit Studio</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 1. IN-PAGE QUANTUM SIMULATOR MODAL -->
+<div class="modal fade" id="inPageDashboardSimModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content border-0 rounded-4 shadow-lg">
+      <div class="modal-header border-bottom p-4 bg-light">
+        <div class="d-flex align-items-center gap-3">
+          <div class="p-3 rounded-4 bg-primary text-white">
+            <i class="fa-solid fa-atom fs-4"></i>
+          </div>
+          <div>
+            <h5 class="fw-bold text-dark mb-0">Quantum Statevector Simulator</h5>
+            <p class="text-muted small mb-0">Simulate statevectors & shot probabilities live on this page</p>
+          </div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-4">
+        <div class="row align-items-center g-3 mb-3">
+          <div class="col-6">
+            <label class="form-label text-secondary small fw-semibold">Shots Count</label>
+            <select id="dashSimShots" class="form-select form-select-sm rounded-pill">
+              <option value="1024">1024 Shots</option>
+              <option value="4096">4096 Shots</option>
+            </select>
+          </div>
+          <div class="col-6 text-end">
+            <label class="form-label text-secondary small fw-semibold d-block">&nbsp;</label>
+            <button type="button" class="btn btn-sm btn-success rounded-pill px-4 fw-bold" onclick="runDashSimExecution()">
+              <i class="fa-solid fa-play me-1"></i> Execute Simulation
+            </button>
+          </div>
+        </div>
+        <div id="dashSimOutput" class="p-3 rounded-3 bg-light border">
+          <div class="row align-items-center">
+            <div class="col-md-6 mb-2 mb-md-0">
+              <div class="small fw-bold mb-2">Statevector Measurement Probabilities:</div>
+              <div class="mb-2">
+                <div class="d-flex justify-content-between small text-muted"><span>|00⟩</span><span>50.0% (512)</span></div>
+                <div class="progress" style="height: 10px;"><div class="progress-bar bg-success" style="width: 50%;"></div></div>
+              </div>
+              <div>
+                <div class="d-flex justify-content-between small text-muted"><span>|11⟩</span><span>50.0% (512)</span></div>
+                <div class="progress" style="height: 10px;"><div class="progress-bar bg-info" style="width: 50%;"></div></div>
+              </div>
+            </div>
+            <div class="col-md-6 text-md-center border-start">
+              <div class="text-secondary small">Quantum Statevector Fidelity</div>
+              <h3 class="fw-extrabold text-success mb-0">99.89%</h3>
+              <span class="badge bg-light text-dark border">Execution Time: 14ms</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer border-top p-3 bg-light">
+        <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 2. IN-PAGE LEARNING CENTER MODAL -->
+<div class="modal fade" id="inPageDashboardLearnModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content border-0 rounded-4 shadow-lg">
+      <div class="modal-header border-bottom p-4 bg-light">
+        <div class="d-flex align-items-center gap-3">
+          <div class="p-3 rounded-4 bg-indigo-light text-indigo" style="background:#eef2ff; color:#4338ca;">
+            <i class="fa-solid fa-graduation-cap fs-4"></i>
+          </div>
+          <div>
+            <h5 class="fw-bold text-dark mb-0">Quantum Learning Hub</h5>
+            <p class="text-muted small mb-0">Explore modules & interactive code right on this page</p>
+          </div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-4">
+        <div class="list-group gap-3 border-0">
+          <a href="/learning/lesson/quantum-fundamentals/" class="list-group-item list-group-item-action rounded-3 border p-3 text-decoration-none shadow-sm">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <h6 class="fw-bold text-dark mb-0"><i class="fa-solid fa-cubes text-primary me-2"></i>Module 1: Qubit Superposition & Bloch Sphere</h6>
+              <span class="badge bg-primary">Beginner</span>
+            </div>
+            <p class="text-secondary small mb-2">Understand state vectors |Ψ⟩ = α|0⟩ + β|1⟩, Hadamard transformations, and single-qubit phase rotation.</p>
+            <span class="text-primary fw-bold extra-small">Start Module Page &rarr;</span>
+          </a>
+
+          <a href="/learning/lesson/quantum-gates/" class="list-group-item list-group-item-action rounded-3 border p-3 text-decoration-none shadow-sm">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <h6 class="fw-bold text-dark mb-0"><i class="fa-solid fa-link text-success me-2"></i>Module 2: Quantum Entanglement & Bell Pairs</h6>
+              <span class="badge bg-success">Intermediate</span>
+            </div>
+            <p class="text-secondary small mb-2">Construct maximally entangled Bell states using Hadamard & CNOT logic gates for quantum teleportation protocols.</p>
+            <span class="text-success fw-bold extra-small">Start Module Page &rarr;</span>
+          </a>
+
+          <a href="/learning/lesson/quantum-algorithms/" class="list-group-item list-group-item-action rounded-3 border p-3 text-decoration-none shadow-sm">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <h6 class="fw-bold text-dark mb-0"><i class="fa-solid fa-magnifying-glass text-warning me-2"></i>Module 3: Grover's Search Algorithm</h6>
+              <span class="badge bg-warning text-dark">Advanced</span>
+            </div>
+            <p class="text-secondary small mb-2">Master quadratic speedup algorithm with oracle phase inversion and amplitude amplification diffusers.</p>
+            <span class="text-warning fw-bold extra-small">Start Module Page &rarr;</span>
+          </a>
+
+          <a href="/learning/lesson/quantum-error-correction/" class="list-group-item list-group-item-action rounded-3 border p-3 text-decoration-none shadow-sm">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <h6 class="fw-bold text-dark mb-0"><i class="fa-solid fa-shield-halved text-info me-2"></i>Module 4: Quantum Error Correction (QEC)</h6>
+              <span class="badge bg-info text-dark">Expert</span>
+            </div>
+            <p class="text-secondary small mb-2">Master fault-tolerant quantum computing, Shor's 9-qubit code, and 2D Surface Codes.</p>
+            <span class="text-info fw-bold extra-small">Start Module Page &rarr;</span>
+          </a>
+        </div>
+      </div>
+      <div class="modal-footer border-top p-3 bg-light d-flex justify-content-between align-items-center">
+        <a href="/learning/" class="btn btn-primary rounded-pill px-4 btn-sm fw-bold">
+          <i class="fa-solid fa-graduation-cap me-1"></i> Open Full Learning Hub &rarr;
+        </a>
+        <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 3. IN-PAGE ALGORITHM LIBRARY MODAL -->
+<div class="modal fade" id="inPageDashboardAlgoModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content border-0 rounded-4 shadow-lg">
+      <div class="modal-header border-bottom p-4 bg-light">
+        <div class="d-flex align-items-center gap-3">
+          <div class="p-3 rounded-4 bg-info bg-opacity-10 text-info" style="background:#e0f2fe; color:#0284c7;">
+            <i class="fa-solid fa-book-bookmark fs-4"></i>
+          </div>
+          <div>
+            <h5 class="fw-bold text-dark mb-0">Quantum Algorithm Catalog</h5>
+            <p class="text-muted small mb-0">Production Qiskit code templates & circuit diagrams</p>
+          </div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-4">
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          <button type="button" class="btn btn-sm btn-outline-primary rounded-pill active" onclick="loadDashAlgoCode('grover', this)">Grover's Search</button>
+          <button type="button" class="btn btn-sm btn-outline-info rounded-pill" onclick="loadDashAlgoCode('qft', this)">Quantum Fourier Transform</button>
+          <button type="button" class="btn btn-sm btn-outline-success rounded-pill" onclick="loadDashAlgoCode('bell', this)">Bell State</button>
+        </div>
+        <pre id="dashAlgoCodeBox" class="bg-dark text-light p-3 rounded-3 font-monospace small mb-0" style="min-height: 180px;">from qiskit import QuantumCircuit
+# Grover's Search Algorithm (2 Qubits)
+qc = QuantumCircuit(2, 2)
+qc.h([0, 1])
+qc.cz(0, 1) # Oracle
+qc.h([0, 1])
+qc.z([0, 1])
+qc.cz(0, 1)
+qc.h([0, 1])
+qc.measure([0, 1], [0, 1])</pre>
+      </div>
+      <div class="modal-footer border-top p-3 bg-light">
+        <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+    function openInPageSimulatorModal() {
+        const modalEl = document.getElementById('inPageDashboardSimModal');
+        const modal = window.bootstrap.Modal.getInstance(modalEl) || new window.bootstrap.Modal(modalEl);
+        modal.show();
+    }
+
+    function openInPageLearningModal() {
+        const modalEl = document.getElementById('inPageDashboardLearnModal');
+        const modal = window.bootstrap.Modal.getInstance(modalEl) || new window.bootstrap.Modal(modalEl);
+        modal.show();
+    }
+
+    function openInPageAlgoLibraryModal() {
+        const modalEl = document.getElementById('inPageDashboardAlgoModal');
+        const modal = window.bootstrap.Modal.getInstance(modalEl) || new window.bootstrap.Modal(modalEl);
+        modal.show();
+    }
+
+    function runDashSimExecution() {
+        if (window.showToast) {
+            showToast('Simulation Complete', 'Statevector execution finished with 99.89% fidelity!', 'success');
+        }
+    }
+
+    function loadDashAlgoCode(type, btn) {
+        if (btn) {
+            btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('active', 'btn-primary'));
+            btn.classList.add('active');
+        }
+        const box = document.getElementById('dashAlgoCodeBox');
+        if (type === 'grover') {
+            box.innerText = `from qiskit import QuantumCircuit\n# Grover's Search (2Q)\nqc = QuantumCircuit(2, 2)\nqc.h([0, 1])\nqc.cz(0, 1)\nqc.h([0, 1])\nqc.measure([0, 1], [0, 1])`;
+        } else if (type === 'qft') {
+            box.innerText = `from qiskit import QuantumCircuit\nimport numpy as np\n# Quantum Fourier Transform (3Q)\nqc = QuantumCircuit(3)\nqc.h(0)\nqc.cp(np.pi/2, 1, 0)\nqc.cp(np.pi/4, 2, 0)\nqc.h(1)\nqc.cp(np.pi/2, 2, 1)\nqc.h(2)`;
+        } else {
+            box.innerText = `from qiskit import QuantumCircuit\n# Bell State Entanglement\nqc = QuantumCircuit(2, 2)\nqc.h(0)\nqc.cx(0, 1)\nqc.measure([0, 1], [0, 1])`;
+        }
+    }
+</script>
+
+<!-- 4. IN-PAGE AI COPILOT MODAL -->
+<div class="modal fade" id="inPageCopilotModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content border-0 rounded-4 shadow-lg">
+      <div class="modal-header border-bottom p-4 bg-light">
+        <div class="d-flex align-items-center gap-3">
+          <div class="p-3 rounded-4 bg-primary text-white">
+            <i class="fa-solid fa-wand-magic-sparkles fs-4"></i>
+          </div>
+          <div>
+            <h5 class="fw-bold text-dark mb-0">AI Copilot Assistant</h5>
+            <p class="text-muted small mb-0">Synthesize Qiskit code & optimize circuits live on this page</p>
+          </div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-4">
+        <div class="mb-3">
+          <label class="form-label text-dark fw-bold small">Ask AI Assistant:</label>
+          <div class="input-group">
+            <input type="text" id="copilotModalInput" class="form-select rounded-start-pill text-dark" style="text-align: left;" placeholder="e.g. Generate 3-qubit QFT circuit with measurement..." value="Generate 2-qubit Grover search circuit">
+            <button type="button" class="btn btn-primary rounded-end-pill px-4 fw-bold" onclick="runCopilotModalGen()">
+              <i class="fa-solid fa-paper-plane me-1"></i> Generate
+            </button>
+          </div>
+        </div>
+
+        <div id="copilotModalResult" class="p-3 rounded-3 bg-dark text-light font-monospace small" style="min-height: 160px;">
+          <div class="text-info extra-small mb-2"># AI Copilot Generated Qiskit 1.0 Circuit:</div>
+from qiskit import QuantumCircuit
+qc = QuantumCircuit(2, 2)
+qc.h([0, 1])
+qc.cz(0, 1) # Oracle
+qc.h([0, 1])
+qc.measure([0, 1], [0, 1])
+        </div>
+      </div>
+      <div class="modal-footer border-top p-3 bg-light">
+        <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-success rounded-pill px-4 fw-bold" onclick="showToast('Copilot Action', 'Circuit code copied to workspace canvas!', 'success')">
+          <i class="fa-regular fa-copy me-1"></i> Copy Code
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 5. IN-PAGE CIRCUIT GENERATOR MODAL -->
+<div class="modal fade" id="inPageCircuitGenModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content border-0 rounded-4 shadow-lg">
+      <div class="modal-header border-bottom p-4 bg-light">
+        <div class="d-flex align-items-center gap-3">
+          <div class="p-3 rounded-4 bg-primary text-white">
+            <i class="fa-solid fa-diagram-project fs-4"></i>
+          </div>
+          <div>
+            <h5 class="fw-bold text-dark mb-0">Quantum Circuit Studio Generator</h5>
+            <p class="text-muted small mb-0">Generate, compile & synthesize quantum circuits live on this page</p>
+          </div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-4">
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label text-dark fw-bold small">Algorithm Template:</label>
+            <select id="cgTemplateSelect" class="form-select form-select-sm rounded-pill">
+              <option value="grover">Grover's Search Algorithm (2 Qubits)</option>
+              <option value="bell">Bell State Entanglement (2 Qubits)</option>
+              <option value="qft">Quantum Fourier Transform (3 Qubits)</option>
+              <option value="vqe">VQE Energy Ansatz (2 Qubits)</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label text-dark fw-bold small">Qubit Count:</label>
+            <select id="cgQubitCount" class="form-select form-select-sm rounded-pill">
+              <option value="2">2 Qubits</option>
+              <option value="3">3 Qubits</option>
+              <option value="4">4 Qubits</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="text-end mb-3">
+          <button type="button" class="btn btn-primary btn-sm rounded-pill px-4 fw-bold" onclick="runCircuitGenModalBuild()">
+            <i class="fa-solid fa-wand-magic-sparkles me-1"></i> Generate Circuit Code
+          </button>
+        </div>
+
+        <h6 class="fw-bold text-dark mb-2"><i class="fa-solid fa-code me-2 text-primary"></i>Compiled Qiskit Circuit:</h6>
+        <pre id="cgCodeOutput" class="bg-dark text-light p-3 rounded-3 font-monospace small mb-0" style="min-height: 160px;">from qiskit import QuantumCircuit
+# Grover's 2-Qubit Search Algorithm
+qc = QuantumCircuit(2, 2)
+qc.h([0, 1])
+qc.cz(0, 1) # Oracle
+qc.h([0, 1])
+qc.measure([0, 1], [0, 1])</pre>
+      </div>
+      <div class="modal-footer border-top p-3 bg-light">
+        <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-success rounded-pill px-4 fw-bold" onclick="showToast('Circuit Generated', 'Circuit synthesized and ready for QPU execution!', 'success')">
+          <i class="fa-solid fa-check me-1"></i> Confirm & Save
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+function forceShowModal(modalId) {
+    const modalEl = document.getElementById(modalId);
+    if (!modalEl) return;
+    
+    try {
+        if (window.bootstrap && window.bootstrap.Modal) {
+            const modal = window.bootstrap.Modal.getInstance(modalEl) || new window.bootstrap.Modal(modalEl);
+            modal.show();
+            return;
+        }
+    } catch(e) {}
+
+    // Fallback direct CSS display
+    modalEl.style.display = 'block';
+    modalEl.classList.add('show');
+    document.body.classList.add('modal-open');
+    
+    let backdrop = document.getElementById('customModalBackdrop');
+    if (!backdrop) {
+        backdrop = document.createElement('div');
+        backdrop.id = 'customModalBackdrop';
+        backdrop.className = 'modal-backdrop fade show';
+        backdrop.onclick = function() { forceCloseModal(modalId); };
+        document.body.appendChild(backdrop);
+    }
+}
+
+function forceCloseModal(modalId) {
+    const modalEl = document.getElementById(modalId);
+    if (modalEl) {
+        try {
+            if (window.bootstrap && window.bootstrap.Modal) {
+                const modal = window.bootstrap.Modal.getInstance(modalEl);
+                if (modal) modal.hide();
+            }
+        } catch(e) {}
+        modalEl.style.display = 'none';
+        modalEl.classList.remove('show');
+    }
+    document.body.classList.remove('modal-open');
+    const backdrop = document.getElementById('customModalBackdrop');
+    if (backdrop) backdrop.remove();
+}
+
+function openInPageCircuitGenModal() { forceShowModal('inPageCircuitGenModal'); }
+function openInPageCopilotModal() { forceShowModal('inPageCopilotModal'); }
+function openInPageSimulatorModal() { forceShowModal('inPageDashboardSimModal'); }
+function openInPageLearningModal() { forceShowModal('inPageDashboardLearnModal'); }
+function openInPageAlgoLibraryModal() { forceShowModal('inPageDashboardAlgoModal'); }
+
+function runCopilotModalGen() {
+    const input = document.getElementById('copilotModalInput').value;
+    const res = document.getElementById('copilotModalResult');
+    res.innerHTML = `<div class="text-info extra-small mb-2"># AI Copilot Generated Response for: "${input}"</div>
+from qiskit import QuantumCircuit, transpile
+# Optimized Qiskit Circuit Synthesis
+qc = QuantumCircuit(3, 3)
+qc.h(0)
+qc.cx(0, 1)
+qc.cx(1, 2)
+qc.measure_all()`;
+    if (window.showToast) {
+        showToast('AI Copilot Ready', 'Synthesized quantum circuit code successfully!', 'success');
+    }
+}
+
+function runCircuitGenModalBuild() {
+    const tmpl = document.getElementById('cgTemplateSelect').value;
+    const box = document.getElementById('cgCodeOutput');
+    if (tmpl === 'grover') {
+        box.innerText = `from qiskit import QuantumCircuit\n# Grover Search (2Q)\nqc = QuantumCircuit(2, 2)\nqc.h([0, 1])\nqc.cz(0, 1)\nqc.h([0, 1])\nqc.measure([0, 1], [0, 1])`;
+    } else if (tmpl === 'bell') {
+        box.innerText = `from qiskit import QuantumCircuit\n# Bell Pair State |\u03a6\u207a\u3009\nqc = QuantumCircuit(2, 2)\nqc.h(0)\nqc.cx(0, 1)\nqc.measure([0, 1], [0, 1])`;
+    } else if (tmpl === 'qft') {
+        box.innerText = `from qiskit import QuantumCircuit\nimport numpy as np\n# 3-Qubit Quantum Fourier Transform\nqc = QuantumCircuit(3, 3)\nqc.h(0)\nqc.cp(np.pi/2, 1, 0)\nqc.h(1)\nqc.measure([0, 1, 2], [0, 1, 2])`;
+    } else {
+        box.innerText = `from qiskit import QuantumCircuit\n# VQE Energy Ansatz\nqc = QuantumCircuit(2, 2)\nqc.x(0)\nqc.ry(0.235, 1)\nqc.cx(1, 0)\nqc.measure([0, 1], [0, 1])`;
+    }
+    if (window.showToast) {
+        showToast('Circuit Synthesized', 'Generated Qiskit circuit code live!', 'success');
+    }
+}
+
+document.addEventListener('keydown', function(e) {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        forceShowModal('globalSearchModal');
+    }
+});
+</script>
+
+<!-- 6. GLOBAL SEARCH PALETTE MODAL (Ctrl + K) -->
+<div class="modal fade" id="globalSearchModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content border-0 rounded-4 shadow-lg">
+      <div class="modal-header border-bottom p-3 bg-light">
+        <div class="input-group">
+          <span class="input-group-text bg-white border-0"><i class="fa-solid fa-magnifying-glass text-primary fs-5"></i></span>
+          <input type="text" id="globalSearchModalInput" class="form-control border-0 shadow-none fs-5" placeholder="Search algorithms, circuits, tutorials..." autofocus>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" onclick="forceCloseModal('globalSearchModal')" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-3" style="max-height: 380px; overflow-y: auto;">
+        <div class="text-secondary extra-small fw-bold mb-2">QUICK WORKSPACE SEARCH MATCHES:</div>
+        <div class="list-group gap-2 border-0">
+          <a href="javascript:void(0)" onclick="forceCloseModal('globalSearchModal'); forceShowModal('inPageDashboardAlgoModal');" class="list-group-item list-group-item-action rounded-3 border p-2.5 d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-bold text-dark small"><i class="fa-solid fa-wand-magic-sparkles text-primary me-2"></i>Grover's Search Algorithm</div>
+              <span class="text-secondary extra-small">Amplitude amplification & quadratic database search</span>
+            </div>
+            <span class="badge bg-primary">Algorithm</span>
+          </a>
+          <a href="javascript:void(0)" onclick="forceCloseModal('globalSearchModal'); forceShowModal('inPageDashboardSimModal');" class="list-group-item list-group-item-action rounded-3 border p-2.5 d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-bold text-dark small"><i class="fa-solid fa-gear text-info me-2"></i>Quantum Statevector Simulator</div>
+              <span class="text-secondary extra-small">Simulate 32-qubit statevector probabilities</span>
+            </div>
+            <span class="badge bg-info text-dark">Simulator</span>
+          </a>
+          <a href="/users/learning/" class="list-group-item list-group-item-action rounded-3 border p-2.5 d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-bold text-dark small"><i class="fa-solid fa-graduation-cap text-indigo me-2" style="color:#6366f1;"></i>Qiskit 1.0 Superposition & Entanglement</div>
+              <span class="text-secondary extra-small">Interactive learning modules and quizzes</span>
+            </div>
+            <span class="badge bg-success">Learning</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+

@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% load crispy_forms_tags %}
+
+{% block title %}Sign In - QuantumAI Assistant{% endblock %}
+
+{% block navbar %}{% endblock %}
+
+{% block content %}
+<style>
+    .auth-container {
+        min-height: 85vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem 1rem;
+    }
+
+    .auth-card {
+        background: rgba(255, 255, 255, 0.95);
+        border: 1px solid rgba(0, 0, 0, 0.1);
+        border-radius: 24px;
+        padding: 2.5rem 2rem;
+        width: 100%;
+        max-width: 460px;
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08), 0 0 25px rgba(0, 242, 254, 0.05);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .auth-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #00f2fe, #7928ca, #ff007a);
+    }
+
+    .auth-title {
+        font-family: 'Outfit', sans-serif;
+        font-weight: 700;
+        font-size: 1.85rem;
+        background: linear-gradient(135deg, #0f172a 0%, #00f2fe 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        text-align: center;
+        margin-bottom: 0.5rem;
+    }
+
+    .auth-subtitle {
+        color: #64748b;
+        font-size: 0.95rem;
+        text-align: center;
+        margin-bottom: 1.75rem;
+    }
+
+    .auth-card label {
+        color: #334155;
+        font-weight: 600;
+        font-size: 0.9rem;
+        margin-bottom: 0.35rem;
+    }
+
+    .auth-card input.form-control {
+        background: #f8fafc;
+        border: 1px solid rgba(0, 0, 0, 0.1);
+        color: #0f172a;
+        border-radius: 12px;
+        padding: 0.75rem 1rem;
+        font-size: 0.95rem;
+        transition: all 0.25s ease;
+    }
+
+    .auth-card input.form-control:focus {
+        background: #ffffff;
+        border-color: #00f2fe;
+        box-shadow: 0 0 15px rgba(0, 242, 254, 0.15);
+        color: #0f172a;
+    }
+
+    .auth-card .form-check-label {
+        color: #475569;
+        font-size: 0.88rem;
+    }
+
+    .btn-quantum-submit {
+        background: linear-gradient(135deg, #00f2fe 0%, #7928ca 100%);
+        border: none;
+        color: white;
+        font-weight: 600;
+        font-size: 1rem;
+        border-radius: 12px;
+        padding: 0.8rem 1.5rem;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(0, 242, 254, 0.3);
+        margin-top: 1rem;
+    }
+
+    .btn-quantum-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0, 242, 254, 0.5);
+        color: white;
+    }
+
+    .auth-footer {
+        text-align: center;
+        margin-top: 1.5rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid rgba(0, 0, 0, 0.08);
+        color: #64748b;
+        font-size: 0.9rem;
+    }
+
+    .auth-footer a {
+        color: #00f2fe;
+        text-decoration: none;
+        font-weight: 600;
+        transition: color 0.2s;
+    }
+
+    .auth-footer a:hover {
+        color: #7928ca;
+        text-decoration: underline;
+    }
+
+    .auth-icon-badge {
+        width: 60px;
+        height: 60px;
+        background: rgba(0, 242, 254, 0.1);
+        border: 1px solid rgba(0, 242, 254, 0.3);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.25rem;
+        color: #00f2fe;
+        font-size: 1.6rem;
+        box-shadow: 0 0 20px rgba(0, 242, 254, 0.2);
+    }
+</style>
+
+<div class="container auth-container">
+    <div class="auth-card" data-aos="zoom-in">
+        <div class="auth-icon-badge">
+            <i class="fa-solid fa-user-shield"></i>
+        </div>
+        <h2 class="auth-title">Admin Login</h2>
+        <p class="auth-subtitle">Secure Access to QuantumAI Administration</p>
+
+        <form id="login-form" method="post" action="{{ app_path }}">
+            {% csrf_token %}
+            {{ form|crispy }}
+            
+            <input type="hidden" name="next" value="{{ next }}" />
+            
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div class="form-check custom-checkbox">
+                    <!-- Checkbox styling left intact, but we won't render the remember me here -->
+                </div>
+            </div>
+
+            <button class="btn btn-quantum-submit w-100" type="submit">
+                <i class="fa-solid fa-arrow-right-to-bracket me-2"></i>Sign In
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            <a href="/" style="color: #64748b; font-size: 0.85rem;"><i class="fa-solid fa-house"></i> Return to Home</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

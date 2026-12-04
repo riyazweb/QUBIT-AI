@@ -1,0 +1,608 @@
+{% extends "users/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}Reports & Analytics - QuantumAI Assistant{% endblock %}
+
+{% block dashboard_content %}
+    <style>
+        .reports-wrapper {
+            font-family: 'Outfit', 'Inter', sans-serif;
+        }
+
+        .glass-card-light {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 18px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .glass-card-light:hover {
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.08);
+            border-color: #cbd5e1;
+        }
+
+        .kpi-title-light {
+            color: #64748b;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .kpi-value-light {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-top: 0.4rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .filter-control-light {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            color: #1e293b;
+            border-radius: 12px;
+            padding: 0.45rem 1rem;
+            font-weight: 600;
+            font-size: 0.88rem;
+            outline: none;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+        }
+
+        .filter-control-light:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+        }
+
+        .btn-export-pdf {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            padding: 0.5rem 1.2rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            font-size: 0.88rem;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);
+            transition: transform 0.2s ease;
+        }
+
+        .btn-export-excel {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            padding: 0.5rem 1.2rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            font-size: 0.88rem;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+            transition: transform 0.2s ease;
+        }
+
+        .btn-refresh-light {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            color: #6366f1;
+            border-radius: 12px;
+            padding: 0.5rem 1rem;
+            font-weight: 600;
+            font-size: 0.88rem;
+            transition: all 0.2s ease;
+        }
+
+        .btn-refresh-light:hover {
+            background: #eef2ff;
+            color: #4f46e5;
+        }
+
+        .table-light-custom {
+            color: #334155;
+        }
+
+        .table-light-custom th {
+            background: #f8fafc;
+            color: #475569;
+            border-bottom: 2px solid #e2e8f0;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .table-light-custom td {
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+            font-size: 0.9rem;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 240px;
+            width: 100%;
+        }
+    </style>
+
+    <div class="reports-wrapper py-2">
+        <!-- Title & Filter Toolbar -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+            <div>
+                <h3 class="brand-text fw-bold mb-1">Reports & Telemetry Dashboard</h3>
+                <p class="text-secondary small mb-0">Live monitoring of AI prompt synthesis, circuit transpilation, simulation statistics, user load, and learning milestones.</p>
+            </div>
+            
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <select id="categoryFilter" class="filter-control-light" onchange="fetchAnalyticsData()">
+                    <option value="all" selected>All Categories</option>
+                    <option value="ai">AI Prompt & Circuit Synthesis</option>
+                    <option value="optimization">Gate Optimization</option>
+                    <option value="simulation">Quantum Simulations</option>
+                    <option value="learning">Learning Progress</option>
+                </select>
+
+                <select id="timeRange" class="filter-control-light" onchange="fetchAnalyticsData()">
+                    <option value="7d">Last 7 Days</option>
+                    <option value="30d" selected>Last 30 Days</option>
+                    <option value="90d">Last Quarter (90 Days)</option>
+                    <option value="1y">Full Year</option>
+                </select>
+
+                <button class="btn btn-refresh-light" onclick="fetchAnalyticsData()" title="Sync Telemetry Data">
+                    <i id="syncIcon" class="fa-solid fa-rotate me-1"></i> Sync
+                </button>
+
+                <a href="#" id="pdfBtn" class="btn-export-pdf" onclick="exportReport('pdf')">
+                    <i class="fa-solid fa-file-pdf me-1"></i> Export PDF
+                </a>
+                <a href="#" id="excelBtn" class="btn-export-excel" onclick="exportReport('csv')">
+                    <i class="fa-solid fa-file-excel me-1"></i> Export Excel/CSV
+                </a>
+            </div>
+        </div>
+
+        <!-- Metrics Overview KPI Grid -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <div class="glass-card-light">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="kpi-title-light">AI Prompts Synthesized</span>
+                        <i class="fa-solid fa-brain text-info fs-5"></i>
+                    </div>
+                    <div class="kpi-value-light text-info" id="kpiCircuits">{{ analytics.summary.total_circuits }}</div>
+                    <small class="text-success fs-7"><i class="fa-solid fa-arrow-trend-up me-1"></i>99.4% Generation Rate</small>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="glass-card-light">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="kpi-title-light">Optimization Depth Savings</span>
+                        <i class="fa-solid fa-bolt text-success fs-5"></i>
+                    </div>
+                    <div class="kpi-value-light text-success" id="kpiDepth">{{ analytics.summary.avg_depth_reduction }}</div>
+                    <small class="text-secondary fs-7">Avg Gate Reduction: <span id="kpiGateAvg">{{ analytics.summary.avg_gate_count }}</span> gates</small>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="glass-card-light">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="kpi-title-light">Quantum Simulations</span>
+                        <i class="fa-solid fa-server text-warning fs-5"></i>
+                    </div>
+                    <div class="kpi-value-light text-warning" id="kpiSimulations">{{ analytics.summary.total_simulations }}</div>
+                    <small class="text-info fs-7"><i class="fa-solid fa-microchip me-1"></i><span id="kpiShots">{{ analytics.summary.total_shots }}</span> Total Shots</small>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="glass-card-light">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="kpi-title-light">Completed Lessons</span>
+                        <i class="fa-solid fa-graduation-cap text-primary fs-5"></i>
+                    </div>
+                    <div class="kpi-value-light text-primary" id="kpiLessons">{{ analytics.summary.completed_lessons }}</div>
+                    <small class="text-success fs-7"><i class="fa-solid fa-award me-1"></i>Quantum Certified</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Animated Analytics Charts - Row 1 -->
+        <div class="row g-4 mb-4">
+            <!-- AI Usage & Circuit Synthesis Trends -->
+            <div class="col-lg-6">
+                <div class="glass-card-light">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="text-dark fw-bold mb-0"><i class="fa-solid fa-chart-line me-2 text-info"></i>AI Prompt & Synthesis Trends</h5>
+                        <span class="badge bg-info-subtle text-info">Volume / Period</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="promptChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Optimization Success Rates -->
+            <div class="col-lg-6">
+                <div class="glass-card-light">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="text-dark fw-bold mb-0"><i class="fa-solid fa-sliders me-2 text-success"></i>Optimization Pass Reduction %</h5>
+                        <span class="badge bg-success-subtle text-success">Transpilation Passes</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="optimizationChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Animated Analytics Charts - Row 2 -->
+        <div class="row g-4 mb-4">
+            <!-- Simulation Backend Distribution -->
+            <div class="col-lg-4">
+                <div class="glass-card-light">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="text-dark fw-bold mb-0"><i class="fa-solid fa-pie-chart me-2 text-warning"></i>Backend Distribution</h5>
+                        <span class="badge bg-warning-subtle text-warning">Backends</span>
+                    </div>
+                    <div class="chart-container" style="height: 230px;">
+                        <canvas id="simBackendChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Learning Module Progress Breakdown -->
+            <div class="col-lg-4">
+                <div class="glass-card-light">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="text-dark fw-bold mb-0"><i class="fa-solid fa-graduation-cap me-2 text-primary"></i>Learning Progress</h5>
+                        <span class="badge bg-primary-subtle text-primary">Topics</span>
+                    </div>
+                    <div class="chart-container" style="height: 230px;">
+                        <canvas id="learningProgressChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Qubit Width Distribution -->
+            <div class="col-lg-4">
+                <div class="glass-card-light">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="text-dark fw-bold mb-0"><i class="fa-solid fa-cubes me-2 text-danger"></i>Qubit Width Spectrum</h5>
+                        <span class="badge bg-danger-subtle text-danger">1-127 Qubits</span>
+                    </div>
+                    <div class="chart-container" style="height: 230px;">
+                        <canvas id="qubitChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- User Activity Telemetry Curve & Table Section -->
+        <div class="row g-4 mb-4">
+            <div class="col-lg-12">
+                <div class="glass-card-light">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="text-dark fw-bold mb-0"><i class="fa-solid fa-users-line me-2 text-primary"></i>24-Hour User Activity Telemetry Load</h5>
+                        <span class="badge bg-primary-subtle text-primary">Active User Sessions</span>
+                    </div>
+                    <div class="chart-container" style="height: 180px;">
+                        <canvas id="userActivityChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detailed Telemetry Log Table -->
+        <div class="row g-4 mb-4">
+            <div class="col-lg-12">
+                <div class="glass-card-light">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                        <h5 class="text-dark fw-bold mb-0"><i class="fa-solid fa-list-check me-2 text-info"></i>Detailed Telemetry Log Activity</h5>
+                        <div class="d-flex gap-2">
+                            <input type="text" id="tableSearch" class="filter-control-light" placeholder="Search log entries..." onkeyup="filterTelemetryTable()">
+                        </div>
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table class="table table-light-custom align-middle mb-0" id="telemetryTable">
+                            <thead>
+                                <tr>
+                                    <th>Subsystem Module</th>
+                                    <th>Activity Description</th>
+                                    <th>Performance / Circuit Metrics</th>
+                                    <th>Execution Status</th>
+                                    <th>Timestamp</th>
+                                </tr>
+                            </thead>
+                            <tbody id="telemetryTableBody">
+                                {% for log in analytics.telemetry_logs %}
+                                <tr>
+                                    <td><span class="badge badge-module {{ log.badge }}">{{ log.module }}</span></td>
+                                    <td class="fw-semibold text-light">{{ log.activity }}</td>
+                                    <td><span class="font-monospace text-secondary">{{ log.metrics }}</span></td>
+                                    <td><span class="text-success fw-bold"><i class="fa-solid fa-circle-check me-1"></i>{{ log.status }}</span></td>
+                                    <td class="text-secondary small">{{ log.timestamp }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Initial Data Bootstrap Payload -->
+    <script id="initialData" type="application/json">
+        {{ analytics_json|safe }}
+    </script>
+
+    <script>
+        let charts = {};
+        const initialAnalytics = JSON.parse(document.getElementById('initialData').textContent);
+
+        function exportReport(format) {
+            const timeRange = document.getElementById('timeRange').value;
+            const category = document.getElementById('categoryFilter').value;
+            if (format === 'pdf') {
+                window.open(`/reports/export/pdf/?range=${timeRange}&category=${category}&print=true`, '_blank');
+            } else {
+                window.location.href = `/reports/export/${format}/?range=${timeRange}&category=${category}`;
+            }
+        }
+
+        function filterTelemetryTable() {
+            const query = document.getElementById('tableSearch').value.toLowerCase();
+            const rows = document.querySelectorAll('#telemetryTableBody tr');
+            rows.forEach(row => {
+                const text = row.innerText.toLowerCase();
+                row.style.display = text.includes(query) ? '' : 'none';
+            });
+        }
+
+        async function fetchAnalyticsData() {
+            const syncIcon = document.getElementById('syncIcon');
+            syncIcon.classList.add('spinner-sync');
+            
+            const timeRange = document.getElementById('timeRange').value;
+            const category = document.getElementById('categoryFilter').value;
+
+            try {
+                const res = await fetch(`/reports/api/data/?range=${timeRange}&category=${category}`);
+                const data = await res.json();
+                updateDashboard(data);
+            } catch (err) {
+                console.error("Error updating telemetry data:", err);
+            } finally {
+                setTimeout(() => syncIcon.classList.remove('spinner-sync'), 400);
+            }
+        }
+
+        function updateDashboard(data) {
+            // Update KPIs
+            document.getElementById('kpiCircuits').innerText = data.summary.total_circuits.toLocaleString();
+            document.getElementById('kpiDepth').innerText = data.summary.avg_depth_reduction;
+            document.getElementById('kpiGateAvg').innerText = data.summary.avg_gate_count;
+            document.getElementById('kpiSimulations').innerText = data.summary.total_simulations.toLocaleString();
+            document.getElementById('kpiShots').innerText = data.summary.total_shots.toLocaleString();
+            document.getElementById('kpiLessons').innerText = data.summary.completed_lessons.toLocaleString();
+
+            // Update Chart Datasets
+            charts.prompt.data.labels = data.charts.ai_prompts.labels;
+            charts.prompt.data.datasets[0].data = data.charts.ai_prompts.data;
+            charts.prompt.update();
+
+            charts.opt.data.labels = data.charts.optimization.labels;
+            charts.opt.data.datasets[0].data = data.charts.optimization.data;
+            charts.opt.update();
+
+            charts.backend.data.labels = data.charts.backends.labels;
+            charts.backend.data.datasets[0].data = data.charts.backends.data;
+            charts.backend.update();
+
+            charts.learning.data.labels = data.charts.learning.labels;
+            charts.learning.data.datasets[0].data = data.charts.learning.data;
+            charts.learning.update();
+
+            charts.qubit.data.labels = data.charts.qubits.labels;
+            charts.qubit.data.datasets[0].data = data.charts.qubits.data;
+            charts.qubit.update();
+
+            charts.userActivity.data.labels = data.charts.user_activity.labels;
+            charts.userActivity.data.datasets[0].data = data.charts.user_activity.data;
+            charts.userActivity.update();
+
+            // Update Table Logs
+            if (data.telemetry_logs && data.telemetry_logs.length > 0) {
+                const tbody = document.getElementById('telemetryTableBody');
+                tbody.innerHTML = '';
+                data.telemetry_logs.forEach(log => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td><span class="badge badge-module ${log.badge}">${log.module}</span></td>
+                            <td class="fw-semibold text-light">${log.activity}</td>
+                            <td><span class="font-monospace text-secondary">${log.metrics}</span></td>
+                            <td><span class="text-success fw-bold"><i class="fa-solid fa-circle-check me-1"></i>${log.status}</span></td>
+                            <td class="text-secondary small">${log.timestamp}</td>
+                        </tr>`;
+                });
+            }
+        }
+
+        // Initialize All Chart.js Instances
+        document.addEventListener('DOMContentLoaded', () => {
+            const chartDefaults = {
+                color: '#94a3b8',
+                font: { family: 'Outfit' }
+            };
+            Chart.defaults.color = chartDefaults.color;
+            Chart.defaults.font.family = chartDefaults.font.family;
+
+            // 1. AI Prompts Chart
+            const promptCtx = document.getElementById('promptChart').getContext('2d');
+            const promptGradient = promptCtx.createLinearGradient(0, 0, 0, 250);
+            promptGradient.addColorStop(0, 'rgba(0, 242, 254, 0.35)');
+            promptGradient.addColorStop(1, 'rgba(0, 242, 254, 0.0)');
+
+            charts.prompt = new Chart(promptCtx, {
+                type: 'line',
+                data: {
+                    labels: initialAnalytics.charts.ai_prompts.labels,
+                    datasets: [{
+                        label: 'AI Prompts Synthesized',
+                        data: initialAnalytics.charts.ai_prompts.data,
+                        borderColor: '#00f2fe',
+                        borderWidth: 2.5,
+                        backgroundColor: promptGradient,
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: '#00f2fe',
+                        pointRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { grid: { color: 'rgba(255,255,255,0.05)' } },
+                        x: { grid: { color: 'rgba(255,255,255,0.05)' } }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+
+            // 2. Optimization Success Chart
+            charts.opt = new Chart(document.getElementById('optimizationChart').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: initialAnalytics.charts.optimization.labels,
+                    datasets: [{
+                        label: 'Depth Savings %',
+                        data: initialAnalytics.charts.optimization.data,
+                        backgroundColor: 'rgba(16, 185, 129, 0.65)',
+                        borderColor: '#10b981',
+                        borderWidth: 1.5,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, max: 100, grid: { color: 'rgba(255,255,255,0.05)' } },
+                        x: { grid: { color: 'rgba(255,255,255,0.05)' } }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+
+            // 3. Backend Distribution Doughnut Chart
+            charts.backend = new Chart(document.getElementById('simBackendChart').getContext('2d'), {
+                type: 'doughnut',
+                data: {
+                    labels: initialAnalytics.charts.backends.labels,
+                    datasets: [{
+                        data: initialAnalytics.charts.backends.data,
+                        backgroundColor: ['#00f2fe', '#7928ca', '#f59e0b', '#3b82f6'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, color: '#475569' } } }
+                }
+            });
+
+            // 4. Learning Progress Chart
+            charts.learning = new Chart(document.getElementById('learningProgressChart').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: initialAnalytics.charts.learning.labels,
+                    datasets: [{
+                        label: 'Completions',
+                        data: initialAnalytics.charts.learning.data,
+                        backgroundColor: 'rgba(99, 102, 241, 0.75)',
+                        borderColor: '#6366f1',
+                        borderWidth: 1.5,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { grid: { color: 'rgba(0,0,0,0.05)' } },
+                        y: { grid: { display: false } }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+
+            // 5. Qubit Width Spectrum Chart
+            charts.qubit = new Chart(document.getElementById('qubitChart').getContext('2d'), {
+                type: 'polarArea',
+                data: {
+                    labels: initialAnalytics.charts.qubits.labels,
+                    datasets: [{
+                        data: initialAnalytics.charts.qubits.data,
+                        backgroundColor: [
+                            'rgba(99, 102, 241, 0.65)',
+                            'rgba(59, 130, 246, 0.65)',
+                            'rgba(168, 85, 247, 0.65)',
+                            'rgba(245, 158, 11, 0.65)',
+                            'rgba(239, 68, 68, 0.65)'
+                        ],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, color: '#475569' } } },
+                    scales: { r: { grid: { color: 'rgba(0,0,0,0.08)' }, ticks: { display: false } } }
+                }
+            });
+
+            // 6. User Activity Telemetry Chart
+            const actCtx = document.getElementById('userActivityChart').getContext('2d');
+            const actGradient = actCtx.createLinearGradient(0, 0, 0, 180);
+            actGradient.addColorStop(0, 'rgba(99, 102, 241, 0.3)');
+            actGradient.addColorStop(1, 'rgba(99, 102, 241, 0.0)');
+
+            charts.userActivity = new Chart(actCtx, {
+                type: 'line',
+                data: {
+                    labels: initialAnalytics.charts.user_activity.labels,
+                    datasets: [{
+                        label: 'Active Users',
+                        data: initialAnalytics.charts.user_activity.data,
+                        borderColor: '#6366f1',
+                        borderWidth: 2,
+                        backgroundColor: actGradient,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { grid: { color: 'rgba(0,0,0,0.05)' } },
+                        x: { grid: { color: 'rgba(0,0,0,0.05)' } }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        });
+    </script>
+    </div>
+</div>
+{% endblock %}

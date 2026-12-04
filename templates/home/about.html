@@ -1,0 +1,444 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}About Us - QuantumAI Assistant{% endblock %}
+
+{% block navbar %}
+    {% include "includes/navbar.html" %}
+{% endblock %}
+
+{% block content %}
+<style>
+    .about-hero-card {
+        background: linear-gradient(135deg, #ffffff 0%, #f0f4ff 50%, #fae8ff 100%);
+        border-radius: 28px;
+        padding: 3.5rem 2.5rem;
+        border: 1px solid #e2e8f0;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 10px 40px rgba(99, 102, 241, 0.08);
+    }
+    
+    [data-bs-theme="dark"] .about-hero-card {
+        background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #2e1065 100%);
+        border-color: rgba(255, 255, 255, 0.1);
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    .about-title {
+        font-weight: 800;
+        font-size: 2.75rem;
+        letter-spacing: -1px;
+        background: linear-gradient(135deg, #312e81 0%, #4f46e5 50%, #7c3aed 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        line-height: 1.2;
+    }
+
+    [data-bs-theme="dark"] .about-title {
+        background: linear-gradient(135deg, #a5b4fc 0%, #818cf8 50%, #c4b5fd 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .stat-badge-card {
+        background: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(226, 232, 240, 0.8);
+        border-radius: 20px;
+        padding: 1.5rem 1rem;
+        text-center: center;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+        transition: transform 0.3s ease;
+    }
+
+    [data-bs-theme="dark"] .stat-badge-card {
+        background: rgba(30, 41, 59, 0.85);
+        border-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .stat-badge-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .feature-icon-pill {
+        width: 60px;
+        height: 60px;
+        border-radius: 18px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.6rem;
+        margin-bottom: 1.2rem;
+    }
+
+    .interactive-tab-btn {
+        border: 1px solid #e2e8f0;
+        background: #ffffff;
+        color: #475569;
+        font-weight: 600;
+        font-size: 0.9rem;
+        padding: 0.75rem 1.4rem;
+        border-radius: 30px;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    [data-bs-theme="dark"] .interactive-tab-btn {
+        background: #1e293b;
+        border-color: #334155;
+        color: #94a3b8;
+    }
+
+    .interactive-tab-btn.active, .interactive-tab-btn:hover {
+        background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+        color: #ffffff !important;
+        border-color: transparent;
+        box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3);
+    }
+
+    .code-preview-box {
+        background: #0f172a;
+        color: #f8fafc;
+        border-radius: 16px;
+        padding: 1.5rem;
+        font-family: 'Fira Code', monospace;
+        font-size: 0.85rem;
+        border: 1px solid #334155;
+    }
+</style>
+
+<div class="container py-5">
+
+    <!-- 1. HERO SECTION -->
+    <div class="about-hero-card mb-5" data-aos="fade-down">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7">
+                <span class="badge bg-indigo-light text-indigo px-3 py-2 rounded-pill fw-semibold extra-small mb-3" style="background: #eef2ff; color: #4338ca; border: 1px solid #c7d2fe;">
+                    <i class="fa-solid fa-atom me-1"></i> QuantumAI Platform Specs
+                </span>
+                <h1 class="about-title mb-3">Empowering the Next Era of Generative Quantum AI</h1>
+                <p class="lead text-secondary fs-6 mb-4" style="line-height: 1.6;">
+                    QuantumAI Assistant bridges high-level generative AI with low-level Qiskit 1.0 quantum circuits, statevector physics solvers, and hardware PassManager optimization passes. Built for researchers, engineers, and quantum physics enthusiasts worldwide.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="/users/circuit/create/" class="btn btn-primary rounded-pill px-4 py-25 fw-bold shadow" style="background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); border: none;">
+                        <i class="fa-solid fa-wand-magic-sparkles me-2"></i>Try Circuit Synthesizer
+                    </a>
+                    <a href="/simulator/" class="btn btn-outline-primary rounded-pill px-4 py-25 fw-bold">
+                        <i class="fa-solid fa-wave-square me-2"></i>Open Simulator
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-5 text-center">
+                <div class="position-relative d-inline-block">
+                    <div class="p-4 rounded-circle" style="background: radial-gradient(circle, rgba(99,102,241,0.15) 0%, rgba(124,58,237,0.05) 70%);">
+                        <i class="fa-solid fa-atom display-1" style="color: #4f46e5; animation: spinQuantum 15s linear infinite;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. PLATFORM METRICS COUNTER -->
+    <div class="row g-3 mb-5" data-aos="fade-up">
+        <div class="col-6 col-md-3">
+            <div class="stat-badge-card">
+                <i class="fa-solid fa-microchip text-primary fs-3 mb-2"></i>
+                <h3 class="fw-extrabold text-dark mb-1">50,000+</h3>
+                <p class="text-secondary extra-small mb-0">Circuits Synthesized</p>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-badge-card">
+                <i class="fa-solid fa-cubes text-info fs-3 mb-2"></i>
+                <h3 class="fw-extrabold text-dark mb-1">32 Qubits</h3>
+                <p class="text-secondary extra-small mb-0">Max Statevector Solver</p>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-badge-card">
+                <i class="fa-solid fa-bolt text-warning fs-3 mb-2"></i>
+                <h3 class="fw-extrabold text-dark mb-1">&lt; 100ms</h3>
+                <p class="text-secondary extra-small mb-0">AI Generation Latency</p>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-badge-card">
+                <i class="fa-solid fa-shield-check text-success fs-3 mb-2"></i>
+                <h3 class="fw-extrabold text-dark mb-1">99.8%</h3>
+                <p class="text-secondary extra-small mb-0">Transpilation Fidelity</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. CORE ARCHITECTURE & MISSION PILLARS -->
+    <div class="text-center mb-4" data-aos="fade-up">
+        <span class="badge bg-indigo-light text-indigo px-3 py-2 rounded-pill fw-semibold extra-small mb-2" style="background: #eef2ff; color: #4338ca;">Our Core Pillars</span>
+        <h2 class="fw-extrabold text-dark display-6">Architected for Speed & Precision</h2>
+        <p class="text-secondary max-w-xl mx-auto small">Combining natural language comprehension with rigorous Qiskit transpilation passes.</p>
+    </div>
+
+    <div class="row g-4 mb-5" data-aos="fade-up">
+        <div class="col-md-4">
+            <div class="glass-card p-4 h-100">
+                <div class="feature-icon-pill" style="background: #eef2ff; color: #4338ca;">
+                    <i class="fa-solid fa-brain"></i>
+                </div>
+                <h5 class="fw-bold text-dark mb-2">Generative AI Circuit Synthesis</h5>
+                <p class="text-secondary small mb-0">
+                    Transform complex quantum algorithms—such as Grover's Search, Shor's Factoring, and QFT—into verified Qiskit 1.0 code using conversational prompt engineering.
+                </p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="glass-card p-4 h-100">
+                <div class="feature-icon-pill" style="background: #fae8ff; color: #a855f7;">
+                    <i class="fa-solid fa-sliders"></i>
+                </div>
+                <h5 class="fw-bold text-dark mb-2">PassManager Gate Transpiler</h5>
+                <p class="text-secondary small mb-0">
+                    Automatically collapse redundant 1-qubit phase rotations, transpile 2-qubit CNOTs into native hardware ECR/CZ gates, and reduce overall circuit depth by up to 50%.
+                </p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="glass-card p-4 h-100">
+                <div class="feature-icon-pill" style="background: #dcfce7; color: #10b981;">
+                    <i class="fa-solid fa-chart-line"></i>
+                </div>
+                <h5 class="fw-bold text-dark mb-2">Real-Time Simulation & Analytics</h5>
+                <p class="text-secondary small mb-0">
+                    Inspect statevector amplitudes, Bloch sphere vector orientations, measurement shot probabilities, and download full executive PDF reports.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. INTERACTIVE PLATFORM DEMO SHOWCASE -->
+    <div class="glass-card p-4 p-md-5 mb-5" data-aos="fade-up">
+        <div class="text-center mb-4">
+            <h3 class="fw-bold text-dark mb-2">Explore QuantumAI Platform Features</h3>
+            <p class="text-secondary small">Click a feature below to view code output and architecture details</p>
+            
+            <div class="d-flex flex-wrap justify-content-center gap-2 mt-3">
+                <button type="button" class="interactive-tab-btn active" onclick="switchAboutTab('synthesis', this)">
+                    <i class="fa-solid fa-wand-magic-sparkles me-1"></i> Circuit Synthesis
+                </button>
+                <button type="button" class="interactive-tab-btn" onclick="switchAboutTab('passmanager', this)">
+                    <i class="fa-solid fa-sliders me-1"></i> PassManager Pass
+                </button>
+                <button type="button" class="interactive-tab-btn" onclick="switchAboutTab('simulation', this)">
+                    <i class="fa-solid fa-wave-square me-1"></i> Statevector Solver
+                </button>
+                <button type="button" class="interactive-tab-btn" onclick="switchAboutTab('export', this)">
+                    <i class="fa-solid fa-file-pdf me-1"></i> PDF Reports
+                </button>
+            </div>
+        </div>
+
+        <div class="row align-items-center g-4">
+            <div class="col-lg-6">
+                <div id="tabContentTitle" class="fw-bold text-dark fs-4 mb-2">AI-Driven Qiskit Code Generation</div>
+                <p id="tabContentDesc" class="text-secondary small mb-4">
+                    Describe any quantum state or gate sequence in plain English. The AI Quantum Copilot emits clean, fully executable Qiskit Python scripts with measurement registers attached.
+                </p>
+                <ul id="tabContentList" class="list-unstyled text-secondary small mb-4">
+                    <li class="mb-2"><i class="fa-solid fa-check-circle text-success me-2"></i>Qiskit 1.0+ compatible syntax</li>
+                    <li class="mb-2"><i class="fa-solid fa-check-circle text-success me-2"></i>Automatic qubit allocation & classical bit mapping</li>
+                    <li class="mb-2"><i class="fa-solid fa-check-circle text-success me-2"></i>Support for OpenQASM 3.0 export</li>
+                </ul>
+                <a href="/users/circuit/create/" class="btn btn-sm btn-primary rounded-pill px-4 fw-semibold">Open Circuit Studio &rarr;</a>
+            </div>
+            <div class="col-lg-6">
+                <div class="code-preview-box shadow-sm">
+                    <div class="d-flex align-items-center justify-content-between pb-2 border-bottom border-secondary mb-3">
+                        <span class="text-info extra-small"><i class="fa-solid fa-terminal me-1"></i><span id="tabCodeFilename">bell_state.py</span></span>
+                        <span class="badge bg-success bg-opacity-25 text-success extra-small">Executable</span>
+                    </div>
+                    <pre id="tabCodeSnippet" class="mb-0 text-light font-monospace" style="white-space: pre-wrap;">from qiskit import QuantumCircuit, transpile
+
+# Synthesized 2-Qubit Bell State (|00> + |11>)/sqrt(2)
+qc = QuantumCircuit(2, 2)
+qc.h(0)
+qc.cx(0, 1)
+qc.measure([0, 1], [0, 1])
+
+print(qc.draw(output='text'))</pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. FREQUENTLY ASKED QUESTIONS -->
+    <div class="mb-5" data-aos="fade-up">
+        <div class="text-center mb-4">
+            <span class="badge bg-indigo-light text-indigo px-3 py-2 rounded-pill fw-semibold extra-small mb-2" style="background: #eef2ff; color: #4338ca;">FAQ</span>
+            <h2 class="fw-extrabold text-dark display-6">Frequently Asked Questions</h2>
+        </div>
+
+        <div class="accordion accordion-flush glass-card p-2" id="aboutFaqAccordion">
+            <div class="accordion-item bg-transparent border-bottom">
+                <h2 class="accordion-header">
+                    <button class="accordion-button bg-transparent fw-bold text-dark shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                        What is QuantumAI Assistant?
+                    </button>
+                </h2>
+                <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#aboutFaqAccordion">
+                    <div class="accordion-body text-secondary small">
+                        QuantumAI Assistant is an end-to-end web platform designed to simplify quantum computing. It allows users to write natural language prompts, generate valid Qiskit code, run statevector simulations, optimize circuit depth via PassManager passes, and download full execution reports.
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item bg-transparent border-bottom">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed bg-transparent fw-bold text-dark shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                        Which quantum frameworks and QPU hardware basis sets are supported?
+                    </button>
+                </h2>
+                <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#aboutFaqAccordion">
+                    <div class="accordion-body text-secondary small">
+                        We support Qiskit 1.0+, OpenQASM 3.0, Cirq, and PennyLane. For hardware transpilation, we support native basis gate sets for IBM Heron/Eagle (`ECR`, `CZ`, `RZ`, `SX`, `X`), Rigetti Ankaa, and IonQ Aria.
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item bg-transparent border-bottom">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed bg-transparent fw-bold text-dark shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                        How does the PassManager Gate Transpiler work?
+                    </button>
+                </h2>
+                <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#aboutFaqAccordion">
+                    <div class="accordion-body text-secondary small">
+                        Our transpilation engine uses pre-configured PassManager passes (Levels 1 to 3) to combine adjacent single-qubit rotations, eliminate inverse gate sequences (e.g. H-H cancellation), and map two-qubit interactions directly to hardware native couplings.
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item bg-transparent">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed bg-transparent fw-bold text-dark shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#faq4">
+                        Is my research data and generated circuit code private?
+                    </button>
+                </h2>
+                <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#aboutFaqAccordion">
+                    <div class="accordion-body text-secondary small">
+                        Yes. All circuit executions are performed in isolated sandboxed Python runners. Your prompts, code snippets, and simulation results are stored securely under your user account with strict authorization checks.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. CALL TO ACTION BANNER -->
+    <div class="glass-card text-center p-5 position-relative overflow-hidden" style="background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); color: white;" data-aos="fade-up">
+        <h2 class="fw-extrabold mb-2 text-white">Ready to Design Quantum Circuits with AI?</h2>
+        <p class="text-white opacity-75 max-w-lg mx-auto small mb-4" style="max-width: 550px;">Join thousands of researchers and engineers exploring quantum algorithms with natural language.</p>
+        <div class="d-flex justify-content-center gap-3">
+            <a href="/users/circuit/create/" class="btn btn-light rounded-pill px-4 py-25 fw-bold text-indigo shadow">Get Started Free &rarr;</a>
+            <a href="/algorithms/" class="btn btn-outline-light rounded-pill px-4 py-25 fw-bold">Explore Algorithm Library</a>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const aboutTabData = {
+        synthesis: {
+            title: "AI-Driven Qiskit Code Generation",
+            desc: "Describe any quantum state or gate sequence in plain English. The AI Quantum Copilot emits clean, fully executable Qiskit Python scripts with measurement registers attached.",
+            filename: "bell_state.py",
+            list: [
+                "Qiskit 1.0+ compatible syntax",
+                "Automatic qubit allocation & classical bit mapping",
+                "Support for OpenQASM 3.0 export"
+            ],
+            code: `from qiskit import QuantumCircuit, transpile
+
+# Synthesized 2-Qubit Bell State (|00> + |11>)/sqrt(2)
+qc = QuantumCircuit(2, 2)
+qc.h(0)
+qc.cx(0, 1)
+qc.measure([0, 1], [0, 1])
+
+print(qc.draw(output='text'))`
+        },
+        passmanager: {
+            title: "PassManager Transpiler Optimization",
+            desc: "Consolidate 1-qubit phase rotations and transpiled CNOT gates into target QPU basis sets (ECR / CZ), reducing depth by up to 50%.",
+            filename: "passmanager_opt.py",
+            list: [
+                "PassManager Level 3 preset optimization",
+                "Merged single-qubit phase angles & H-H cancellations",
+                "Hardware topology coupling map matching"
+            ],
+            code: `from qiskit.transpiler.preset_passmanagers import generate_preset_pass_manager
+
+# Level 3 Hardware Transpilation for IBM Brisbane QPU
+pm = generate_preset_pass_manager(optimization_level=3, target=target)
+optimized_qc = pm.run(qc)
+
+print(f"Original Depth: {qc.depth()} -> Optimized Depth: {optimized_qc.depth()}")`
+        },
+        simulation: {
+            title: "Statevector & Shot-Based Simulator",
+            desc: "Simulate up to 32 qubits using Qiskit Aer statevector solvers with exact probability density functions and shot noise distribution matrices.",
+            filename: "aer_simulation.py",
+            list: [
+                "Qiskit Aer GPU/CPU statevector backend",
+                "Statevector amplitude & phase extraction",
+                "Configurable shots (1024 to 8192 shots)"
+            ],
+            code: `from qiskit_aer import AerSimulator
+
+simulator = AerSimulator()
+result = simulator.run(qc, shots=1024).result()
+counts = result.get_counts()
+
+print("Measurement Counts:", counts)`
+        },
+        export: {
+            title: "Executive PDF Analytics Reports",
+            desc: "Generate production-ready PDF analytics reports with statevector accuracy scores, gate depth reduction graphs, and timestamped audit logs.",
+            filename: "report_exporter.py",
+            list: [
+                "Automated execution fidelity metrics",
+                "Downloadable PDF report generation",
+                "Audit logs & backend telemetry"
+            ],
+            code: `# Executive PDF Analytics Report Export
+report_data = {
+    "circuit_name": "Grover's Search",
+    "qubits": 4,
+    "fidelity": 0.998,
+    "depth_reduction": "45%"
+}
+pdf_path = export_quantum_report(report_data)`
+        }
+    };
+
+    function switchAboutTab(key, btn) {
+        document.querySelectorAll('.interactive-tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        const data = aboutTabData[key];
+        if (!data) return;
+
+        document.getElementById('tabContentTitle').innerText = data.title;
+        document.getElementById('tabContentDesc').innerText = data.desc;
+        document.getElementById('tabCodeFilename').innerText = data.filename;
+        document.getElementById('tabCodeSnippet').innerText = data.code;
+
+        const listEl = document.getElementById('tabContentList');
+        listEl.innerHTML = '';
+        data.list.forEach(item => {
+            const li = document.createElement('li');
+            li.className = 'mb-2';
+            li.innerHTML = `<i class="fa-solid fa-check-circle text-success me-2"></i>${item}`;
+            listEl.appendChild(li);
+        });
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,615 @@
+{% extends "users/dashboard_base.html" %}
+{% load static %}
+
+{% block dashboard_content %}
+            <!-- YouTube-Style Wide Top Banner (Magic UI Border Beam) -->
+            <div class="mb-4 overflow-hidden magic-border-beam" style="border-radius: var(--radius-card);">
+                <img src="{% static 'images/quantum_lab_banner.jpg' %}" alt="Quantum Technology Lab" class="w-100 d-block" style="height: clamp(160px, 22vw, 250px); object-fit: cover; object-position: center;">
+            </div>
+
+            <!-- Workspace Hero Banner (White Mode + Magic UI Border Beam) -->
+            <div class="hero-welcome-card magic-border-beam magic-dot-grid">
+                <div class="text-secondary small mb-1 fw-semibold">{{ request.user.get_full_name|default:request.user.username|default:"Mohammad Riyaz" }} &middot; Quantum Workspace</div>
+                <h1 class="hero-title">Explore. Build. Innovate.</h1>
+                <p class="hero-subtitle">
+                    Design, optimize and understand quantum algorithms with the power of Generative AI.
+                </p>
+                <div class="d-flex gap-3 flex-wrap position-relative" style="z-index: 3;">
+                    <a href="/users/circuit/create/" class="btn-generate-circuit magic-shimmer-btn border-0 text-decoration-none">
+                        <i class="fa-solid fa-plus" aria-hidden="true"></i> Generate Circuit
+                    </a>
+                    <a href="/assistant/chat/" class="btn-ai-assistant-light border text-decoration-none">
+                        <i class="fa-solid fa-terminal text-primary" aria-hidden="true"></i> AI Assistant
+                    </a>
+                </div>
+
+                <!-- 3D Orbiting Quantum Atom Graphic -->
+                <div class="atom-3d-visual">
+                    <div class="atom-core"></div>
+                    <div class="orbit-ring orbit-1"></div>
+                    <div class="orbit-ring orbit-2"></div>
+                    <div class="orbit-ring orbit-3"></div>
+                </div>
+            </div>
+
+            <!-- Workspace Visual Quick-Launch Cards -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <a href="/assistant/chat/" class="studio-card magic-border-beam studio-card-hover d-flex align-items-center gap-3 text-decoration-none h-100">
+                        <img src="{% static 'images/workspace_ai_copilot.jpg' %}" alt="AI Copilot" class="rounded-3 border flex-shrink-0" style="width: 76px; height: 76px; object-fit: cover; border-color: #E4E4E7 !important;">
+                        <div>
+                            <div class="fw-bold text-dark">AI Quantum Copilot</div>
+                            <div class="small text-secondary">Ask questions or generate Qiskit code with 3-step visual stories.</div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-6">
+                    <a href="/users/circuit/create/" class="studio-card magic-border-beam studio-card-hover d-flex align-items-center gap-3 text-decoration-none h-100">
+                        <img src="{% static 'images/workspace_circuit_studio.jpg' %}" alt="Circuit Studio" class="rounded-3 border flex-shrink-0" style="width: 76px; height: 76px; object-fit: cover; border-color: #E4E4E7 !important;">
+                        <div>
+                            <div class="fw-bold text-dark">Circuit Studio &amp; Simulator</div>
+                            <div class="small text-secondary">Build 2-qubit gates, optimize depth, and run noise simulations.</div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+
+            <!-- 5 Metric Cards -->
+            <div class="metrics-grid">
+                <!-- Total Circuits -->
+                <div class="metric-card" onclick="openInPageCircuitGenModal()" style="cursor: pointer;">
+                    <div class="metric-top">
+                        <div class="metric-icon-wrapper" style="background: var(--accent-primary-soft); color: var(--accent-primary);">
+                            <i class="fa-solid fa-microchip"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="metric-label">Total Circuits</div>
+                        <div class="metric-value">128</div>
+                        <div class="metric-change"><i class="fa-solid fa-arrow-up"></i> 18.5% <span class="text-muted font-normal ms-1">vs last month</span></div>
+                    </div>
+                </div>
+
+                <!-- AI Requests -->
+                <div class="metric-card" onclick="openInPageCopilotModal()" style="cursor: pointer;">
+                    <div class="metric-top">
+                        <div class="metric-icon-wrapper" style="background: var(--accent-cyan-soft); color: var(--accent-cyan);">
+                            <i class="fa-solid fa-comment-dots"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="metric-label">AI Requests</div>
+                        <div class="metric-value">532</div>
+                        <div class="metric-change"><i class="fa-solid fa-arrow-up"></i> 16.2% <span class="text-muted font-normal ms-1">vs last month</span></div>
+                    </div>
+                </div>
+
+                <!-- Simulations Run -->
+                <div class="metric-card" onclick="openInPageSimulatorModal()" style="cursor: pointer;">
+                    <div class="metric-top">
+                        <div class="metric-icon-wrapper" style="background: var(--accent-success-soft); color: var(--accent-success);">
+                            <i class="fa-solid fa-circle-check"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="metric-label">Simulations Run</div>
+                        <div class="metric-value">256</div>
+                        <div class="metric-change"><i class="fa-solid fa-arrow-up"></i> 22.8% <span class="text-muted font-normal ms-1">vs last month</span></div>
+                    </div>
+                </div>
+
+                <!-- Generated Qubits -->
+                <div class="metric-card" onclick="openInPageCircuitGenModal()" style="cursor: pointer;">
+                    <div class="metric-top">
+                        <div class="metric-icon-wrapper" style="background: var(--accent-primary-soft); color: var(--accent-primary);">
+                            <i class="fa-solid fa-wave-square"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="metric-label">Generated Qubits</div>
+                        <div class="metric-value">1,024</div>
+                        <div class="metric-change"><i class="fa-solid fa-arrow-up"></i> 14.3% <span class="text-muted font-normal ms-1">vs last month</span></div>
+                    </div>
+                </div>
+
+                <!-- Optimization Reports -->
+                <div class="metric-card" onclick="openGlobalOptimizerModal()" style="cursor: pointer;">
+                    <div class="metric-top">
+                        <div class="metric-icon-wrapper" style="background: var(--accent-highlight-soft); color: var(--accent-highlight-text);">
+                            <i class="fa-solid fa-chart-simple"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="metric-label">Optimization Reports</div>
+                        <div class="metric-value">84</div>
+                        <div class="metric-change"><i class="fa-solid fa-arrow-up"></i> 11.7% <span class="text-muted font-normal ms-1">vs last month</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Two-Column Row for Circuits & Simulation -->
+            <div class="row g-3 mb-3">
+                <!-- Recent Circuit Diagram Card -->
+                <div class="col-lg-6">
+                    <div class="widget-card h-100 mb-0">
+                        <div class="widget-header">
+                            <div class="widget-title">Recent Circuit</div>
+                            <span class="badge bg-light text-dark border">Grover's Algorithm</span>
+                        </div>
+
+                        <!-- Interactive Circuit Viewer Mock -->
+                        <div class="circuit-diagram-box position-relative overflow-hidden mb-3">
+                            <div class="wire-line">
+                                <span class="qubit-label">q0 |0⟩</span>
+                                <div class="gate-square">H</div>
+                                <div class="gate-cnot-dot"></div>
+                            </div>
+                            <div class="wire-line">
+                                <span class="qubit-label">q1 |0⟩</span>
+                                <div class="gate-square" style="background:#8b5cf6;">X</div>
+                                <div class="gate-cnot-target">+</div>
+                            </div>
+                            <div class="wire-line">
+                                <span class="qubit-label">q2 |0⟩</span>
+                                <div class="gate-cnot-dot" style="margin-left: 9rem;"></div>
+                            </div>
+                            <div class="wire-line">
+                                <span class="qubit-label">q3 |0⟩</span>
+                                <div class="gate-cnot-target" style="margin-left: 7rem;">+</div>
+                                <div class="gate-square" style="margin-left: 10rem;">H</div>
+                                <div class="gate-meter">📊</div>
+                            </div>
+
+                            <div class="gate-oracle">Oracle</div>
+                        </div>
+
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div class="d-flex gap-3 text-center">
+                                <div>
+                                    <div class="text-secondary extra-small">Qubits</div>
+                                    <div class="fw-bold text-info">4</div>
+                                </div>
+                                <div>
+                                    <div class="text-secondary extra-small">Gates</div>
+                                    <div class="fw-bold text-dark">28</div>
+                                </div>
+                                <div>
+                                    <div class="text-secondary extra-small">Depth</div>
+                                    <div class="fw-bold text-dark">24</div>
+                                </div>
+                                <div>
+                                    <div class="text-secondary extra-small">Accuracy</div>
+                                    <div class="fw-bold text-success">98.7%</div>
+                                </div>
+                            </div>
+                            <button type="button" onclick="forceShowModal('inPageCircuitGenModal')" class="btn btn-sm btn-outline-info rounded-pill px-3">View Full Circuit</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Simulation Result Card -->
+                <div class="col-lg-6">
+                    <div class="widget-card h-100 mb-0">
+                        <div class="widget-header">
+                            <div class="widget-title">Simulation Result</div>
+                            <div class="dropdown">
+                                <button class="btn btn-sm btn-outline-info dropdown-toggle" type="button" onclick="forceShowModal('inPageDashboardSimModal')">State Vector</button>
+                            </div>
+                        </div>
+
+                        <div class="row align-items-center py-2">
+                            <!-- Bloch Sphere Visual -->
+                            <div class="col-6 text-center">
+                                <div class="bloch-sphere-visual">
+                                    <span class="position-absolute top-0 text-muted extra-small">z</span>
+                                    <span class="position-absolute bottom-0 text-muted extra-small">y</span>
+                                    <span class="position-absolute start-0 text-muted extra-small">x</span>
+                                    <div class="vector-arrow"></div>
+                                </div>
+                            </div>
+                            <!-- Probability Bar Chart -->
+                            <div class="col-6">
+                                <div class="text-muted extra-small mb-2">Measurement Probabilities</div>
+                                <div class="d-flex align-items-end gap-2 h-100" style="height: 120px !important;">
+                                    <div class="text-center flex-grow-1">
+                                        <div class="bg-info rounded-top" style="height: 15px;"></div>
+                                        <span class="extra-small text-muted">00</span>
+                                    </div>
+                                    <div class="text-center flex-grow-1">
+                                        <div class="bg-info rounded-top" style="height: 25px;"></div>
+                                        <span class="extra-small text-muted">01</span>
+                                    </div>
+                                    <div class="text-center flex-grow-1">
+                                        <div class="bg-info rounded-top" style="height: 45px;"></div>
+                                        <span class="extra-small text-muted">10</span>
+                                    </div>
+                                    <div class="text-center flex-grow-1">
+                                        <div class="bg-cyan rounded-top" style="height: 90px; background: #00f2fe;"></div>
+                                        <span class="extra-small text-muted">11</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row text-center pt-3 border-top border-secondary mt-2">
+                            <div class="col-4">
+                                <div class="text-secondary extra-small">Success Probability</div>
+                                <div class="fw-bold text-success fs-6">87.6%</div>
+                            </div>
+                            <div class="col-4">
+                                <div class="text-secondary extra-small">Execution Time</div>
+                                <div class="fw-bold text-dark fs-6">2.34s</div>
+                            </div>
+                            <div class="col-4">
+                                <div class="text-secondary extra-small">Total Shots</div>
+                                <div class="fw-bold text-info fs-6">1024</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Row Cards: Learning Progress, AI Usage Overview, Popular Algorithms -->
+            <div class="row g-3 mb-3">
+                <!-- Learning Progress -->
+                <div class="col-lg-4">
+                    <div class="widget-card h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="widget-header">
+                                <div class="widget-title">Learning Progress</div>
+                                <span class="studio-chip studio-chip-lime">73% Done</span>
+                            </div>
+                            <div class="d-flex align-items-center gap-3 mb-3">
+                                <div class="position-relative d-inline-flex align-items-center justify-content-center flex-shrink-0">
+                                    <svg width="76" height="76">
+                                        <circle cx="38" cy="38" r="30" stroke="var(--bg-muted)" stroke-width="7" fill="none" />
+                                        <circle cx="38" cy="38" r="30" stroke="var(--accent-primary)" stroke-width="7" fill="none" stroke-dasharray="188.5" stroke-dashoffset="51" stroke-linecap="round" transform="rotate(-90 38 38)" />
+                                    </svg>
+                                    <span class="position-absolute fw-bold small mono-val text-dark">73%</span>
+                                </div>
+                                <div>
+                                    <div class="fw-bold text-dark small mb-1">Advanced Track</div>
+                                    <div class="text-secondary extra-small mb-1">16 of 22 modules completed</div>
+                                    <a href="/users/learning/" class="extra-small fw-bold text-decoration-none" style="color: var(--accent-primary);">Continue Learning &rarr;</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="pt-2 border-top d-flex flex-column gap-1 extra-small">
+                            <div class="d-flex justify-content-between"><span class="text-secondary">Superposition &amp; Gates</span><span class="fw-bold text-success">Completed</span></div>
+                            <div class="d-flex justify-content-between"><span class="text-secondary">Grover's Amplitude</span><span class="fw-bold text-primary">In Progress</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Usage Overview Chart -->
+                <div class="col-lg-4">
+                    <div class="widget-card h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="widget-header">
+                                <div class="widget-title">AI Usage Overview</div>
+                                <span class="studio-chip studio-chip-blue">+24% wk</span>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2 extra-small mb-2">
+                                <span style="color: var(--accent-primary); font-weight: 600;">● Prompts</span>
+                                <span style="color: var(--accent-cyan); font-weight: 600;">● Simulations</span>
+                                <span style="color: var(--accent-highlight); font-weight: 600;">● Optimizations</span>
+                            </div>
+                            <svg class="chart-wave-svg" viewBox="0 0 300 90">
+                                <path d="M0,72 Q50,35 100,62 T200,25 T300,48" fill="none" stroke="var(--accent-primary)" stroke-width="3" stroke-linecap="round" />
+                                <path d="M0,80 Q50,52 100,72 T200,45 T300,65" fill="none" stroke="var(--accent-cyan)" stroke-width="2" stroke-linecap="round" />
+                                <path d="M0,85 Q50,74 100,80 T200,62 T300,74" fill="none" stroke="var(--accent-highlight)" stroke-width="2" stroke-linecap="round" />
+                            </svg>
+                        </div>
+                        <div class="d-flex justify-content-between text-muted extra-small pt-2 border-top mono-val">
+                            <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Popular Algorithms -->
+                <div class="col-lg-4">
+                    <div class="widget-card h-100">
+                        <div class="widget-header">
+                            <div class="widget-title">Popular Algorithms</div>
+                            <a href="/algorithms/" class="extra-small fw-bold text-decoration-none" style="color: var(--accent-primary);">All &rarr;</a>
+                        </div>
+                        <div class="d-flex flex-column gap-2">
+                            <div class="d-flex align-items-center justify-content-between p-2 rounded-3 bg-light" onclick="forceShowModal('inPageDashboardAlgoModal')" style="cursor:pointer;">
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="p-2 rounded-3 text-primary" style="background: var(--accent-primary-soft);">
+                                        <i class="fa-solid fa-magnifying-glass"></i>
+                                    </div>
+                                    <div class="fw-semibold text-dark small">Grover's Search</div>
+                                </div>
+                                <span class="studio-chip studio-chip-blue">O(√N)</span>
+                            </div>
+
+                            <div class="d-flex align-items-center justify-content-between p-2 rounded-3 bg-light" onclick="forceShowModal('inPageDashboardAlgoModal')" style="cursor:pointer;">
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="p-2 rounded-3 text-info" style="background: var(--accent-cyan-soft);">
+                                        <i class="fa-solid fa-key"></i>
+                                    </div>
+                                    <div class="fw-semibold text-dark small">Shor's Factoring</div>
+                                </div>
+                                <span class="studio-chip studio-chip-lime">RSA</span>
+                            </div>
+
+                            <div class="d-flex align-items-center justify-content-between p-2 rounded-3 bg-light" onclick="forceShowModal('inPageDashboardAlgoModal')" style="cursor:pointer;">
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="p-2 rounded-3 text-success" style="background: var(--accent-success-soft);">
+                                        <i class="fa-solid fa-link"></i>
+                                    </div>
+                                    <div class="fw-semibold text-dark small">Bell Entanglement</div>
+                                </div>
+                                <span class="studio-chip">2 Qubits</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hardware Telemetry & Saved Projects Widgets -->
+            <div class="row g-3 mb-3">
+                <!-- 1. Live Quantum Hardware Telemetry -->
+                <div class="col-md-6">
+                    <div class="widget-card h-100 mb-0">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <h6 class="fw-bold text-dark mb-0"><i class="fa-solid fa-server me-2 text-primary"></i>Live QPU Hardware Status</h6>
+                            <span class="badge bg-success bg-opacity-25 text-success border border-success extra-small"><i class="fa-solid fa-signal me-1"></i>Connected</span>
+                        </div>
+                        <div class="list-group gap-2 border-0">
+                            <div class="list-group-item p-2 rounded-3 border bg-light d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="fw-bold small text-dark"><i class="fa-solid fa-microchip text-primary me-2"></i>ibm_brisbane (Eagle R3)</div>
+                                    <span class="text-secondary extra-small">127 Qubits &bull; Queue: 2 mins &bull; Fidelity: 99.8%</span>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 extra-small" onclick="forceShowModal('inPageDashboardSimModal')">Connect</button>
+                            </div>
+                            <div class="list-group-item p-2 rounded-3 border bg-light d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="fw-bold small text-dark"><i class="fa-solid fa-atom text-info me-2"></i>qiskit_aer_gpu (Aer Statevector)</div>
+                                    <span class="text-secondary extra-small">32 Qubits &bull; Queue: Instant (0ms) &bull; Fidelity: 100%</span>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-success rounded-pill px-3 extra-small text-white fw-bold" onclick="forceShowModal('inPageDashboardSimModal')">Simulate</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Recent Saved Quantum Projects -->
+                <div class="col-md-6">
+                    <div class="widget-card h-100 mb-0">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <h6 class="fw-bold text-dark mb-0"><i class="fa-solid fa-bookmark me-2 text-warning"></i>Recent Saved Projects</h6>
+                            <a href="/users/projects/" class="text-decoration-none text-primary extra-small fw-semibold">View All &rarr;</a>
+                        </div>
+                        <div class="list-group gap-2 border-0">
+                            <div class="list-group-item p-2 rounded-3 border bg-light d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="fw-bold small text-dark">Grover Database Search 4Q</div>
+                                    <span class="text-secondary extra-small">4 Qubits &bull; 98.7% Accuracy &bull; Saved 2h ago</span>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-dark rounded-pill px-3 extra-small" onclick="forceShowModal('inPageDashboardAlgoModal')">Inspect</button>
+                            </div>
+                            <div class="list-group-item p-2 rounded-3 border bg-light d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="fw-bold small text-dark">VQE Molecular H2 Ground State</div>
+                                    <span class="text-secondary extra-small">2 Qubits &bull; -1.1373 Hartrees &bull; Saved 1d ago</span>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-dark rounded-pill px-3 extra-small" onclick="forceShowModal('inPageDashboardAlgoModal')">Inspect</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+{% endblock %}
+
+{% block right_sidebar %}
+        <!-- 3. RIGHT SIDEBAR PANEL: AI ASSISTANT CHAT & RECENT ACTIVITY -->
+        <aside class="right-sidebar-panel">
+            
+            <!-- AI Quantum Assistant Side Panel Widget -->
+            <div class="ai-assistant-panel">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="fw-bold text-dark d-flex align-items-center gap-2">
+                        <i class="fa-solid fa-sparkles text-primary"></i> AI Quantum Assistant
+                    </div>
+                    <i class="fa-solid fa-chevron-up text-secondary small"></i>
+                </div>
+
+                <!-- Chat History Messages -->
+                <div class="chat-container mb-3" id="inPageDashboardChatBox">
+                    <div class="chat-bubble-user">
+                        Explain quantum entanglement in simple terms.
+                        <div class="text-end extra-small opacity-75 mt-1">10:30 AM</div>
+                    </div>
+
+                    <div class="chat-bubble-ai">
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            <i class="fa-solid fa-atom text-primary"></i>
+                        </div>
+                        Quantum entanglement is a unique phenomenon where two or more qubits become correlated in such a way that the state of one instantly influences the state of the other, no matter the distance between them.
+                        <div class="text-muted extra-small mt-2">10:30 AM</div>
+                        <div class="d-flex gap-2 text-secondary mt-2">
+                            <i class="fa-regular fa-thumbs-up"></i>
+                            <i class="fa-regular fa-thumbs-down"></i>
+                            <i class="fa-regular fa-copy"></i>
+                            <i class="fa-solid fa-volume-high"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Action Chips -->
+                <div class="d-flex gap-1 flex-wrap mb-3">
+                    <span class="badge bg-light text-primary border rounded-pill px-2 py-1 extra-small" style="cursor:pointer;" onclick="setDashboardPrompt('Give me examples of Grover search')">Examples</span>
+                    <span class="badge bg-light text-primary border rounded-pill px-2 py-1 extra-small" style="cursor:pointer;" onclick="setDashboardPrompt('What are the real-world use cases of QFT?')">Use cases</span>
+                    <span class="badge bg-light text-primary border rounded-pill px-2 py-1 extra-small" style="cursor:pointer;" onclick="setDashboardPrompt('Visualize the Bloch sphere vector')">Visualize it</span>
+                </div>
+
+                <!-- Chat Input Input Field -->
+                <div class="chat-input-bar">
+                    <input type="text" id="dashboardChatInput" placeholder="Ask anything about quantum computing..." onkeydown="if(event.key==='Enter') sendDashboardChat()">
+                    <button type="button" onclick="sendDashboardChat()" class="btn-send-chat"><i class="fa-solid fa-paper-plane"></i></button>
+                </div>
+            </div>
+
+            <!-- Recent Activity Widget -->
+            <div class="widget-card">
+                <div class="widget-header">
+                    <div class="widget-title">Recent Activity</div>
+                    <button type="button" onclick="openGlobalOptimizerModal()" class="btn btn-link text-primary small text-decoration-none p-0">View All</button>
+                </div>
+
+                <div class="activity-list">
+                    <div class="activity-row" onclick="openGlobalOptimizerModal()" style="cursor:pointer;">
+                        <div class="activity-icon bg-purple bg-opacity-10 text-primary" style="background:#f3e8ff; color:#a855f7;">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        </div>
+                        <div>
+                            <div class="fw-semibold text-dark small">Grover circuit generated</div>
+                            <div class="text-muted extra-small">2 min ago</div>
+                        </div>
+                    </div>
+
+                    <div class="activity-row" onclick="openGlobalOptimizerModal()" style="cursor:pointer;">
+                        <div class="activity-icon bg-info bg-opacity-10 text-info" style="background:#e0f2fe; color:#0284c7;">
+                            <i class="fa-solid fa-wave-square"></i>
+                        </div>
+                        <div>
+                            <div class="fw-semibold text-dark small">Simulation completed</div>
+                            <div class="text-muted extra-small">5 min ago</div>
+                        </div>
+                    </div>
+
+                    <div class="activity-row" onclick="openGlobalOptimizerModal()" style="cursor:pointer;">
+                        <div class="activity-icon bg-success bg-opacity-10 text-success" style="background:#dcfce7; color:#10b981;">
+                            <i class="fa-solid fa-sliders"></i>
+                        </div>
+                        <div>
+                            <div class="fw-semibold text-dark small">Circuit optimized</div>
+                            <div class="text-muted extra-small">15 min ago</div>
+                        </div>
+                    </div>
+
+                    <div class="activity-row" onclick="focusDashboardChat()" style="cursor:pointer;">
+                        <div class="activity-icon bg-indigo-light" style="background:#eef2ff; color:#6366f1;">
+                            <i class="fa-solid fa-comment-dots"></i>
+                        </div>
+                        <div>
+                            <div class="fw-semibold text-dark small">AI request processed</div>
+                            <div class="text-muted extra-small">20 min ago</div>
+                        </div>
+                    </div>
+
+                    <div class="activity-row" onclick="openGlobalOptimizerModal()" style="cursor:pointer;">
+                        <div class="activity-icon bg-warning bg-opacity-10 text-warning" style="background:#ffedd5; color:#f97316;">
+                            <i class="fa-solid fa-file-lines"></i>
+                        </div>
+                        <div>
+                            <div class="fw-semibold text-dark small">Report downloaded</div>
+                            <div class="text-muted extra-small">1 hour ago</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </aside>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function focusDashboardChat() {
+        const input = document.getElementById('dashboardChatInput');
+        if (input) {
+            input.focus();
+            if (window.showToast) showToast('AI Assistant Active', 'Type your prompt in the chat box on the right.', 'info');
+        }
+    }
+
+    function setDashboardPrompt(txt) {
+        const input = document.getElementById('dashboardChatInput');
+        if (input) {
+            input.value = txt;
+            sendDashboardChat();
+        }
+    }
+
+    async function sendDashboardChat() {
+        const input = document.getElementById('dashboardChatInput');
+        const q = input ? input.value.trim() : '';
+        if (!q) return;
+
+        const box = document.getElementById('inPageDashboardChatBox');
+        if (!box) return;
+
+        // Add user bubble
+        const uDiv = document.createElement('div');
+        uDiv.className = 'chat-bubble-user';
+        uDiv.innerHTML = `${escapeDashboardHtml(q)} <div class="text-end extra-small opacity-75 mt-1">Just now</div>`;
+        box.appendChild(uDiv);
+        input.value = '';
+
+        // Add loading AI bubble
+        const loadingId = 'ai-load-' + Date.now();
+        const aiDiv = document.createElement('div');
+        aiDiv.className = 'chat-bubble-ai';
+        aiDiv.id = loadingId;
+        aiDiv.innerHTML = `<div class="d-flex align-items-center gap-2 mb-1"><div class="spinner-border spinner-border-sm text-primary" role="status"></div><span class="extra-small text-muted">Quantum AI Engine analyzing...</span></div>`;
+        box.appendChild(aiDiv);
+        box.scrollTop = box.scrollHeight;
+
+        try {
+            const res = await fetch('/assistant/api/generate/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ prompt: q })
+            });
+            const data = await res.json();
+            const targetDiv = document.getElementById(loadingId) || aiDiv;
+
+            if (res.ok && !data.error) {
+                let codeSnippet = '';
+                if (data.qiskit_code) {
+                    codeSnippet = `
+                        <div class="mt-2 p-2 bg-dark rounded text-light font-monospace extra-small" style="max-height: 120px; overflow-y: auto; white-space: pre-wrap;">${escapeDashboardHtml(data.qiskit_code)}</div>
+                        <div class="mt-2 d-flex gap-2">
+                            <a href="/assistant/chat/" class="btn btn-sm btn-outline-primary py-0 px-2 extra-small rounded-pill">Open in AI Chat</a>
+                            <a href="/simulator/" class="btn btn-sm btn-outline-success py-0 px-2 extra-small rounded-pill">Simulate</a>
+                        </div>
+                    `;
+                }
+                targetDiv.innerHTML = `
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <i class="fa-solid fa-atom text-primary"></i>
+                        <span class="fw-bold extra-small text-dark">Quantum AI Copilot</span>
+                    </div>
+                    <div class="extra-small text-secondary">${escapeDashboardHtml(data.explanation || 'Processed successfully.')}</div>
+                    ${codeSnippet}
+                    <div class="text-muted extra-small mt-2">Just now</div>
+                `;
+            } else {
+                targetDiv.innerHTML = `
+                    <div class="d-flex align-items-center gap-2 mb-1 text-danger">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <span class="extra-small">${escapeDashboardHtml(data.error || 'Failed to process request.')}</span>
+                    </div>
+                `;
+            }
+        } catch (err) {
+            const targetDiv = document.getElementById(loadingId) || aiDiv;
+            targetDiv.innerHTML = `
+                <div class="d-flex align-items-center gap-2 mb-1 text-danger">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    <span class="extra-small">Network error. Please try again.</span>
+                </div>
+            `;
+        }
+        box.scrollTop = box.scrollHeight;
+    }
+
+    function escapeDashboardHtml(str) {
+        if (!str) return '';
+        return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+    }
+</script>
+{% endblock %}

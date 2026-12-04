@@ -1,0 +1,348 @@
+{% extends "users/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}Quantum Learning Center - QuantumAI Assistant{% endblock %}
+
+{% block dashboard_content %}
+    <!-- Three.js Library for 3D Bloch Sphere Rendering -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <style>
+        .topic-pill {
+            background: #eef2ff;
+            border: 1px solid #c7d2fe;
+            color: #4f46e5;
+            border-radius: 12px;
+            padding: 4px 10px;
+            font-size: 0.8rem;
+            margin-right: 6px;
+            margin-bottom: 6px;
+            display: inline-block;
+            font-weight: 600;
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, #4f46e5, #6366f1);
+            color: #ffffff;
+            font-weight: 700;
+            border-radius: 12px;
+            padding: 0.6rem 1.4rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-start:hover {
+            box-shadow: 0 6px 18px rgba(79, 70, 229, 0.4);
+            color: #ffffff;
+            transform: translateY(-2px);
+        }
+
+        #blochCanvas {
+            width: 100%;
+            height: 280px;
+            border-radius: 16px;
+            background: #0f172a;
+            border: 1px solid #1e293b;
+            position: relative;
+            overflow: hidden;
+        }
+    </style>
+
+    <div class="container py-4">
+        <!-- Hero Banner with 3D Bloch Sphere Visualizer -->
+        <div class="glass-card mb-5 p-4">
+            <div class="row align-items-center">
+                <div class="col-lg-7">
+                    <span class="badge bg-secondary mb-2"><i class="fa-solid fa-graduation-cap me-1"></i>Interactive Quantum Curriculum</span>
+                    <h1 class="brand-text fw-bold mb-3">Interactive Quantum Learning Center</h1>
+                    <p class="text-secondary lead fs-6">Explore 3D Bloch sphere vectors, simulate quantum gates, master Grover's & Shor's algorithms, VQE, QAOA, and fault-tolerant error correction.</p>
+                    <div class="d-flex flex-wrap gap-2 mt-4">
+                        <a href="{% url 'learning:lesson_detail' topic_slug='quantum-fundamentals' %}" class="btn-start">
+                            <i class="fa-solid fa-play me-1"></i> Start Interactive Lesson &rarr;
+                        </a>
+                        <button type="button" class="btn btn-outline-info rounded-pill px-3 fw-semibold" onclick="openAIPractice()">
+                            <i class="fa-solid fa-comments me-1"></i> Practice with AI Assistant
+                        </button>
+                    </div>
+                </div>
+                <div class="col-lg-5 text-center mt-4 mt-lg-0">
+                    <h6 class="text-info mb-2"><i class="fa-solid fa-cube me-1"></i>Interactive 3D Bloch Sphere</h6>
+                    <div id="blochCanvas"></div>
+                    <small class="text-muted d-block mt-2">Vector state: |Ψ⟩ = cos(θ/2)|0⟩ + e^(iφ)sin(θ/2)|1⟩</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Course Cards Grid -->
+        <h4 class="brand-text mb-4"><i class="fa-solid fa-book-open me-2"></i>Curriculum Modules</h4>
+        <div class="row g-4 mb-4">
+            {% for course in courses %}
+            <div class="col-md-6 col-lg-6">
+                <div class="glass-card d-flex flex-column justify-content-between h-100">
+                    <div>
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div class="p-3 rounded-circle bg-dark border border-info text-info fs-4">
+                                <i class="fa-solid {{ course.icon }}"></i>
+                            </div>
+                            <div>
+                                <h5 class="text-dark mb-1 fw-bold">{{ course.title }}</h5>
+                                <small class="text-secondary">4 Modules • Interactive Labs</small>
+                            </div>
+                        </div>
+                        <p class="text-secondary small mb-3">{{ course.description }}</p>
+                        <div class="mb-4">
+                            {% for topic in course.topics %}
+                            <span class="topic-pill"><i class="fa-solid fa-circle-check me-1"></i>{{ topic }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'learning:lesson_detail' topic_slug=course.slug %}" class="btn-start flex-grow-1 text-center justify-content-center">
+                            <i class="fa-solid fa-arrow-right me-1"></i> Open Module Page &rarr;
+                        </a>
+                        <button type="button" class="btn btn-outline-secondary rounded-pill px-3" onclick="openInteractiveLesson('{{ course.slug }}')" title="Quick In-Page Preview">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- ================= IN-PAGE LEARNING MODALS ================= -->
+
+    <!-- 1. Interactive Lesson Modal -->
+    <div class="modal fade" id="interactiveLessonModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow-lg bg-white">
+          <div class="modal-header border-bottom p-4 bg-light">
+            <div class="d-flex align-items-center gap-3">
+              <div class="p-3 rounded-4 bg-primary text-white">
+                <i class="fa-solid fa-book-open fs-3"></i>
+              </div>
+              <div>
+                <h5 class="fw-bold text-dark mb-0" id="lessonModalTitle">Quantum Masterclass</h5>
+                <p class="text-muted small mb-0" id="lessonModalSubtitle">Interactive Concept & Code Tutorial</p>
+              </div>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body p-4" id="lessonModalBody">
+            <!-- Content loaded via JavaScript -->
+          </div>
+          <div class="modal-footer border-0 px-4 pb-4 bg-light d-flex justify-content-between align-items-center">
+            <a href="#" id="modalFullLessonLink" class="btn btn-primary rounded-pill px-4 btn-sm fw-bold">
+                <i class="fa-solid fa-book-open me-1"></i> Open Full Module Page &rarr;
+            </a>
+            <button type="button" class="btn btn-secondary rounded-pill px-4 btn-sm" data-bs-dismiss="modal">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. AI Practice Tutor Modal -->
+    <div class="modal fade" id="aiPracticeModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow-lg bg-white">
+          <div class="modal-header border-bottom p-4 bg-light">
+            <div class="d-flex align-items-center gap-3">
+              <div class="p-3 rounded-4 bg-info text-dark">
+                <i class="fa-solid fa-robot fs-3"></i>
+              </div>
+              <div>
+                <h5 class="fw-bold text-dark mb-0">AI Quantum Tutor Workspace</h5>
+                <p class="text-muted small mb-0">Ask questions and practice quantum algorithms in real-time</p>
+              </div>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body p-4">
+            <div class="p-3 rounded-3 bg-light border mb-3 font-monospace small text-dark" id="tutorPromptFeed">
+              <div class="d-flex gap-3 mb-3">
+                <div class="avatar bg-info text-dark rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 36px; height: 36px;">
+                  <i class="fa-solid fa-brain"></i>
+                </div>
+                <div>
+                  <strong class="text-dark d-block">AI Quantum Tutor:</strong>
+                  Hello! I'm your Quantum AI Tutor. What concept would you like to practice today? (e.g. <em>Explain superposition in Dirac notation</em> or <em>How does Hadamard gate work?</em>)
+                </div>
+              </div>
+            </div>
+
+            <div class="input-group">
+              <input type="text" id="tutorInput" class="form-control rounded-start-pill px-3" placeholder="Type your quantum question..." value="Explain Hadamard gate transformation |0⟩ -> (|0⟩ + |1⟩)/√2">
+              <button class="btn btn-info rounded-end-pill px-4 fw-bold text-dark" onclick="askAITutor()">
+                <i class="fa-solid fa-paper-plane me-1"></i> Ask AI Tutor
+              </button>
+            </div>
+          </div>
+          <div class="modal-footer border-0 px-4 pb-4 bg-light">
+            <a href="/assistant/chat/" class="btn btn-outline-primary rounded-pill px-4 btn-sm fw-bold">Full AI Workspace &rarr;</a>
+            <button type="button" class="btn btn-secondary rounded-pill px-4 btn-sm" data-bs-dismiss="modal">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Three.js 3D Bloch Sphere & Interactive Lesson Scripts -->
+    <script>
+        window.addEventListener('load', () => {
+            const container = document.getElementById('blochCanvas');
+            if (!container) return;
+            
+            if (typeof THREE === 'undefined') {
+                console.error("Three.js not loaded.");
+                return;
+            }
+
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            container.appendChild(renderer.domElement);
+
+            // Outer Glowing Sphere
+            const geometry = new THREE.SphereGeometry(1.8, 24, 24);
+            const material = new THREE.MeshBasicMaterial({ color: 0x00f2fe, wireframe: true, transparent: true, opacity: 0.35 });
+            const sphere = new THREE.Mesh(geometry, material);
+            scene.add(sphere);
+
+            // Equator Ring
+            const ringGeo = new THREE.RingGeometry(1.79, 1.81, 64);
+            const ringMat = new THREE.MeshBasicMaterial({ color: 0x6366f1, side: THREE.DoubleSide });
+            const ring = new THREE.Mesh(ringGeo, ringMat);
+            ring.rotation.x = Math.PI / 2;
+            scene.add(ring);
+
+            // Vector Arrow State |Ψ⟩
+            const dir = new THREE.Vector3(1, 1.2, 0.8).normalize();
+            const origin = new THREE.Vector3(0, 0, 0);
+            const arrow = new THREE.ArrowHelper(dir, origin, 1.8, 0x818cf8, 0.4, 0.2);
+            scene.add(arrow);
+
+            camera.position.z = 4.5;
+
+            function animate() {
+                requestAnimationFrame(animate);
+                sphere.rotation.y += 0.006;
+                ring.rotation.z += 0.006;
+                arrow.rotation.y += 0.008;
+                renderer.render(scene, camera);
+            }
+            animate();
+        });
+
+        const LESSON_DATA = {
+            'quantum-fundamentals': {
+                title: "Quantum Fundamentals & Bloch Sphere",
+                subtitle: "Superposition, Dirac Notation & Qubit Amplitudes",
+                content: `
+                    <div class="mb-3">
+                        <span class="badge bg-primary me-2">Module 1</span>
+                        <span class="badge bg-info text-dark">Qubits & Amplitudes</span>
+                    </div>
+                    <p class="text-secondary small">A quantum bit (qubit) is represented by a 2D complex statevector $|\\Psi\\rangle = \\alpha|0\\rangle + \\beta|1\\rangle$ where $|\alpha|^2 + |\\beta|^2 = 1$.</p>
+                    <div class="p-3 bg-dark text-white rounded-3 font-monospace small mb-3">
+                        |Ψ⟩ = cos(θ/2)|0⟩ + e^(iφ)sin(θ/2)|1⟩
+                    </div>
+                    <h6 class="fw-bold text-dark mb-2">Qiskit Superposition Code:</h6>
+                    <pre class="bg-light p-3 rounded border text-dark font-monospace extra-small">from qiskit import QuantumCircuit\nqc = QuantumCircuit(1, 1)\nqc.h(0) # Hadamard gate creates (|0⟩ + |1⟩)/√2\nqc.measure(0, 0)</pre>
+                `
+            },
+            'quantum-gates': {
+                title: "Quantum Gates & Circuit Logic",
+                subtitle: "Pauli Gates, Hadamard, CNOT & Unitary Matrices",
+                content: `
+                    <div class="mb-3">
+                        <span class="badge bg-warning text-dark me-2">Module 2</span>
+                        <span class="badge bg-success">Universal Gate Set</span>
+                    </div>
+                    <p class="text-secondary small">Quantum logic gates perform unitary operations $U^\\dagger U = I$. Common operations include X (NOT), Y, Z, Hadamard (H), and CNOT (Controlled-NOT).</p>
+                    <div class="p-3 bg-light border rounded-3 mb-3">
+                        <div class="small fw-bold mb-1">Entangled Bell Pair Circuit:</div>
+                        <pre class="bg-white p-2 rounded border text-dark font-monospace extra-small mb-0">qc = QuantumCircuit(2, 2)\nqc.h(0)\nqc.cx(0, 1)\nqc.measure([0,1], [0,1])</pre>
+                    </div>
+                `
+            },
+            'quantum-algorithms': {
+                title: "Quantum Algorithms Mastery",
+                subtitle: "Grover, Shor's Factoring, QFT & VQE",
+                content: `
+                    <div class="mb-3">
+                        <span class="badge bg-danger me-2">Module 3</span>
+                        <span class="badge bg-primary">Exponential Speedup</span>
+                    </div>
+                    <p class="text-secondary small">Discover how phase estimation, quantum interference, and oracle reflection enable quadratic speedups (Grover) and exponential speedups (Shor's factoring algorithm).</p>
+                `
+            },
+            'quantum-error-correction': {
+                title: "Quantum Error Correction (QEC)",
+                subtitle: "Shor's 9-Qubit Code & Surface Codes",
+                content: `
+                    <div class="mb-3">
+                        <span class="badge bg-success me-2">Module 4</span>
+                        <span class="badge bg-dark">Fault Tolerance</span>
+                    </div>
+                    <p class="text-secondary small">QEC protects quantum information from environmental decoherence without violating the No-Cloning Theorem through syndrome measurements.</p>
+                `
+            }
+        };
+
+        function openInteractiveLesson(slug) {
+            const data = LESSON_DATA[slug] || LESSON_DATA['quantum-fundamentals'];
+            document.getElementById('lessonModalTitle').innerText = data.title;
+            document.getElementById('lessonModalSubtitle').innerText = data.subtitle;
+            document.getElementById('lessonModalBody').innerHTML = data.content;
+            const fullLink = document.getElementById('modalFullLessonLink');
+            if (fullLink) {
+                fullLink.href = '/learning/lesson/' + slug + '/';
+            }
+            
+            const modal = new bootstrap.Modal(document.getElementById('interactiveLessonModal'));
+            modal.show();
+        }
+
+        function openAIPractice() {
+            const modal = new bootstrap.Modal(document.getElementById('aiPracticeModal'));
+            modal.show();
+        }
+
+        function askAITutor() {
+            const input = document.getElementById('tutorInput');
+            const q = input.value.trim();
+            if (!q) return;
+
+            const feed = document.getElementById('tutorPromptFeed');
+            feed.insertAdjacentHTML('beforeend', `
+                <div class="d-flex gap-3 my-3">
+                    <div class="avatar bg-primary text-white rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 36px; height: 36px;">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                    <div>
+                        <strong class="text-primary d-block">You:</strong>
+                        ${q}
+                    </div>
+                </div>
+                <div class="d-flex gap-3 my-3">
+                    <div class="avatar bg-info text-dark rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 36px; height: 36px;">
+                        <i class="fa-solid fa-brain"></i>
+                    </div>
+                    <div>
+                        <strong class="text-dark d-block">AI Quantum Tutor:</strong>
+                        The Hadamard gate <strong>H</strong> transforms basis state |0⟩ into equal superposition <code>(|0⟩ + |1⟩)/√2</code>. When measured, it yields outcome 0 with 50% probability and 1 with 50% probability!
+                    </div>
+                </div>
+            `);
+            input.value = '';
+        }
+    </script>
+{% endblock %}

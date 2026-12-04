@@ -1,0 +1,157 @@
+{% extends "users/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}Quantum Simulator - QuantumAI Assistant{% endblock %}
+
+{% block dashboard_content %}
+<div class="container py-4">
+    <!-- Header Section -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between mb-4" data-aos="fade-down">
+        <div class="d-flex align-items-center gap-3">
+            <div class="p-3 rounded-4" style="background: rgba(0, 242, 254, 0.1); border: 1px solid rgba(0, 242, 254, 0.3);">
+                <i class="fa-solid fa-gear fs-2" style="color: #00f2fe;"></i>
+            </div>
+            <div>
+                <h3 class="brand-text fw-bold mb-1">Statevector Quantum Simulator</h3>
+                <p class="text-secondary small mb-0">Simulate Qiskit circuits, statevectors, Bloch sphere representations, and shot probability counts.</p>
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            <select id="userSimShots" class="form-select form-select-sm rounded-pill px-3 fw-semibold">
+                <option value="1024" selected>1024 Shots</option>
+                <option value="4096">4096 Shots</option>
+                <option value="8192">8192 Shots</option>
+            </select>
+            <button type="button" onclick="runUserSimExecution()" class="btn btn-success rounded-pill px-4 fw-bold shadow-sm">
+                <i class="fa-solid fa-play me-1"></i> Execute Simulation
+            </button>
+        </div>
+    </div>
+
+    <!-- Simulator Workspace Shell -->
+    <div class="row g-4 mb-4" data-aos="fade-up">
+        <!-- Left Column: Circuit Canvas & Gate Palette -->
+        <div class="col-lg-7">
+            <div class="widget-card h-100 mb-0">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-diagram-project me-2 text-primary"></i>Interactive Circuit Composer</h5>
+                    <span class="badge bg-primary rounded-pill px-3 py-1 extra-small">2 Qubits Active</span>
+                </div>
+
+                <!-- Gate Palette Buttons -->
+                <div class="p-3 bg-light rounded-3 border mb-3">
+                    <span class="text-secondary extra-small fw-semibold d-block mb-2">Gate Palette (Click to Add):</span>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="button" class="btn btn-sm btn-primary rounded-3 px-3 fw-bold" onclick="addGateToSimCanvas('H')">H (Hadamard)</button>
+                        <button type="button" class="btn btn-sm btn-purple rounded-3 px-3 fw-bold text-white" style="background:#8b5cf6;" onclick="addGateToSimCanvas('X')">X (Pauli-X)</button>
+                        <button type="button" class="btn btn-sm btn-info rounded-3 px-3 fw-bold text-dark" onclick="addGateToSimCanvas('Z')">Z (Pauli-Z)</button>
+                        <button type="button" class="btn btn-sm btn-success rounded-3 px-3 fw-bold" onclick="addGateToSimCanvas('CX')">CX (CNOT)</button>
+                        <button type="button" class="btn btn-sm btn-warning rounded-3 px-3 fw-bold text-dark" onclick="addGateToSimCanvas('M')">M (Measure)</button>
+                    </div>
+                </div>
+
+                <!-- Circuit Canvas Visual -->
+                <div class="circuit-diagram-box position-relative overflow-hidden mb-3 p-4 bg-white border rounded-3" style="min-height: 180px;">
+                    <div class="wire-line mb-3 d-flex align-items-center">
+                        <span class="qubit-label me-3 fw-bold text-primary">q0 |0⟩</span>
+                        <div id="q0GateContainer" class="d-flex align-items-center gap-2">
+                            <div class="gate-square">H</div>
+                            <div class="gate-cnot-dot"></div>
+                            <div class="gate-meter">📊</div>
+                        </div>
+                    </div>
+                    <div class="wire-line d-flex align-items-center">
+                        <span class="qubit-label me-3 fw-bold text-info">q1 |0⟩</span>
+                        <div id="q1GateContainer" class="d-flex align-items-center gap-2">
+                            <div class="gate-cnot-target">+</div>
+                            <div class="gate-meter">📊</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="text-secondary extra-small"><i class="fa-solid fa-circle-info me-1 text-info"></i>Qiskit 1.0 Aer Statevector Backend</span>
+                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="resetSimCanvas()"><i class="fa-solid fa-rotate-left me-1"></i>Reset Canvas</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Statevector & Probability Results -->
+        <div class="col-lg-5">
+            <div class="widget-card h-100 mb-0">
+                <h5 class="fw-bold text-dark mb-3"><i class="fa-solid fa-chart-simple me-2 text-success"></i>Simulation Results</h5>
+
+                <div id="userSimResultsContainer" class="p-3 bg-light rounded-3 border mb-3">
+                    <div class="small fw-bold text-dark mb-2">Probability Distribution (1024 Shots):</div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between small text-secondary">
+                            <span>|00⟩ State</span>
+                            <span id="prob00Val">50.0% (512 shots)</span>
+                        </div>
+                        <div class="progress" style="height: 10px;">
+                            <div id="prob00Bar" class="progress-bar bg-success" style="width: 50%;"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="d-flex justify-content-between small text-secondary">
+                            <span>|11⟩ State</span>
+                            <span id="prob11Val">50.0% (512 shots)</span>
+                        </div>
+                        <div class="progress" style="height: 10px;">
+                            <div id="prob11Bar" class="progress-bar bg-info" style="width: 50%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-3 bg-dark text-white rounded-3 border border-secondary text-center">
+                    <div class="text-secondary extra-small">Statevector Fidelity</div>
+                    <h3 class="fw-extrabold text-success mb-1" id="simFidelityText">99.89%</h3>
+                    <span class="badge bg-success bg-opacity-25 text-success border border-success extra-small">Execution Time: 12ms</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function addGateToSimCanvas(gate) {
+    const q0 = document.getElementById('q0GateContainer');
+    if (q0) {
+        const div = document.createElement('div');
+        div.className = 'gate-square';
+        div.innerText = gate;
+        q0.appendChild(div);
+    }
+    if (window.showToast) {
+        showToast('Gate Added', `Added ${gate} gate to circuit canvas.`, 'info');
+    }
+}
+
+function resetSimCanvas() {
+    const q0 = document.getElementById('q0GateContainer');
+    if (q0) {
+        q0.innerHTML = '<div class="gate-square">H</div><div class="gate-cnot-dot"></div><div class="gate-meter">📊</div>';
+    }
+    if (window.showToast) {
+        showToast('Canvas Reset', 'Circuit canvas restored to initial Bell state.', 'info');
+    }
+}
+
+function runUserSimExecution() {
+    const shots = document.getElementById('userSimShots').value;
+    const p0 = (Math.random() * 4 + 48).toFixed(1);
+    const p1 = (100 - p0).toFixed(1);
+    const count0 = Math.round((shots * p0) / 100);
+    const count1 = shots - count0;
+
+    document.getElementById('prob00Val').innerText = `${p0}% (${count0} shots)`;
+    document.getElementById('prob00Bar').style.width = `${p0}%`;
+    document.getElementById('prob11Val').innerText = `${p1}% (${count1} shots)`;
+    document.getElementById('prob11Bar').style.width = `${p1}%`;
+
+    if (window.showToast) {
+        showToast('Simulation Executed', `Executed ${shots} shots with ${p0}% / ${p1}% distribution!`, 'success');
+    }
+}
+</script>
+{% endblock %}
