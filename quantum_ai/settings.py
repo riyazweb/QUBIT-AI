@@ -27,6 +27,11 @@ AI_MODEL = os.getenv('AI_MODEL', 'openai/gpt-oss-120b')
 SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', 'django-insecure-xuj-0=b2*f!jgdlv-et6_cy0i_#*5j1dkab8%5mqai0x%0m%g7')
 DEBUG = os.getenv('DEBUG', 'True').lower() in ('true', '1', 't')
 ALLOWED_HOSTS = [h.strip() for h in os.getenv('ALLOWED_HOSTS', '127.0.0.1,localhost,*').split(',') if h.strip()]
+if os.getenv('VERCEL'):
+    for _host in ('.vercel.app', '*'):
+        if _host not in ALLOWED_HOSTS:
+            ALLOWED_HOSTS.append(_host)
+    CSRF_TRUSTED_ORIGINS = ['https://*.vercel.app']
 
 
 # Application definition
