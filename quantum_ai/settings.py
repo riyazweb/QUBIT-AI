@@ -55,6 +55,7 @@ AUTH_USER_MODEL = 'users.CustomUser'
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -87,10 +88,20 @@ WSGI_APPLICATION = 'quantum_ai.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.1/ref/settings/#databases
 
+if os.getenv('VERCEL'):
+    import shutil
+    _tmp_db = Path('/tmp/db.sqlite3')
+    _src_db = BASE_DIR / 'db.sqlite3'
+    if not _tmp_db.exists() and _src_db.exists():
+        shutil.copy2(_src_db, _tmp_db)
+    _db_path = _tmp_db
+else:
+    _db_path = BASE_DIR / 'db.sqlite3'
+
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'NAME': _db_path,
     }
 }
 
