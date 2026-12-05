@@ -28,24 +28,30 @@ class GenerateCircuitAPIView(View):
 
         res = generate_circuit_from_prompt(prompt, history=history)
 
-        circuit = GeneratedCircuit.objects.create(
-            user=request.user if request.user.is_authenticated else None,
-            prompt=prompt,
-            qiskit_code=res['qiskit_code'],
-            explanation=res['explanation'],
-            optimization_suggestions=res['optimization_suggestions'],
-            gate_count=res['gate_count'],
-            circuit_depth=res['circuit_depth'],
-            qubit_count=res['qubit_count'],
-            execution_cost=res['execution_cost'],
-            hardware_compatibility=res['hardware_compatibility']
-        )
+        circuit_id = None
+        try:
+            circuit = GeneratedCircuit.objects.create(
+                user=request.user if request.user.is_authenticated else None,
+                prompt=prompt,
+                qiskit_code=res['qiskit_code'],
+                explanation=res['explanation'],
+                optimization_suggestions=res['optimization_suggestions'],
+                gate_count=res['gate_count'],
+                circuit_depth=res['circuit_depth'],
+                qubit_count=res['qubit_count'],
+                execution_cost=res['execution_cost'],
+                hardware_compatibility=res['hardware_compatibility']
+            )
+            circuit_id = circuit.id
+        except Exception:
+            pass
 
         return JsonResponse({
-            'id': circuit.id,
+            'id': circuit_id,
             'prompt': prompt,
             'real_life_title': res.get('real_life_title', 'Quantum Circuit Algorithm'),
             'real_life_problem': res.get('real_life_problem', ''),
+            'real_life_analogy': res.get('real_life_analogy'),
             'showdown': res.get('showdown', {}),
             'visualization': res.get('visualization', {}),
             'qiskit_code': res['qiskit_code'],
