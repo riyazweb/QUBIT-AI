@@ -5,6 +5,10 @@
       "src": "quantum_ai/wsgi.py",
       "use": "@vercel/python",
       "config": { "maxLambdaSize": "50mb", "runtime": "python3.11" }
+    },
+    {
+      "src": "static/**",
+      "use": "@vercel/static"
     }
   ],
   "routes": [
